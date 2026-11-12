@@ -1,0 +1,91 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --bg-primary: #090909;
+    --bg-secondary: #111111;
+    --bg-card: #171717;
+    --bg-card-hover: #1f1f1f;
+    --accent-orange: #FF6B2C;
+    --accent-orange-glow: rgba(255, 107, 44, 0.25);
+    --accent-orange-dim: rgba(255, 107, 44, 0.1);
+    --text-primary: #FFFFFF;
+    --text-secondary: #9CA3AF;
+    --text-muted: #6B7280;
+    --border-subtle: #222222;
+    --border-active: rgba(255, 107, 44, 0.4);
+  }
+
+  body {
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    overflow-x: hidden;
+    selection-background-color: #FF6B2C;
+    selection-color: #FFFFFF;
+  }
+}
+
+/* Custom DJ & Audio UI Utilities */
+.bg-partydark-primary {
+  background-color: #090909;
+}
+
+.bg-partydark-secondary {
+  background-color: #111111;
+}
+
+.bg-partydark-card {
+  background-color: #171717;
+}
+
+.bg-partydark-card-hover:hover {
+  background-color: #1f1f1f;
+}
+
+.text-partyorange {
+  color: #FF6B2C;
+}
+
+.bg-partyorange {
+  background-color: #FF6B2C;
+}
+
+.border-partyorange {
+  border-color: #FF6B2C;
+}
+
+.border-partydark {
+  border-color: #222222;
+}
+
+.glow-orange {
+  box-shadow: 0 0 25px -4px rgba(255, 107, 44, 0.35);
+}
+
+.glow-orange-subtle {
+  box-shadow: 0 0 15px -3px rgba(255, 107, 44, 0.15);
+}
+
+.glow-orange-text {
+  text-shadow: 0 0 16px rgba(255, 107, 44, 0.6);
+}
+
+/* Custom scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #090909;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #222222;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #FF6B2C;
+}
