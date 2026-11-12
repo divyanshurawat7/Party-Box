@@ -25,6 +25,11 @@ import {
   UserCheck,
   Search,
   Filter,
+  Check,
+  Layers,
+  Activity,
+  ArrowRight,
+  Repeat,
 } from 'lucide-react';
 import { useDJ } from '@/context/DJContext';
 import { Song, SongSection } from '@/lib/types/music';
@@ -197,9 +202,9 @@ export default function AdminPage() {
           <div className="flex items-center gap-3">
             <Lock className="h-5 w-5 text-amber-400 shrink-0" />
             <div>
-              <strong className="text-white block text-sm">Protected Administrator Area</strong>
+              <strong className="text-white block text-sm font-mono">PROTECTED ADMINISTRATOR ACCESS</strong>
               <span className="text-xs text-neutral-300">
-                You are currently signed in as a standard user. You need administrator privileges to modify songs.
+                You are currently signed in as a standard user. You need administrator privileges to modify master stems.
               </span>
             </div>
           </div>
@@ -207,33 +212,35 @@ export default function AdminPage() {
           <div className="flex items-center gap-2">
             <button
               onClick={() => switchRole('admin')}
-              className="px-4 py-2 rounded-xl bg-[#FF6B2C] hover:bg-[#ff7d45] text-white text-xs font-bold transition-all shadow-md flex items-center gap-1.5"
+              className="px-4 py-2 rounded-xl bg-[#FF6B2C] hover:bg-[#ff7d45] text-white text-xs font-mono font-bold transition-all shadow-md flex items-center gap-1.5"
             >
               <UserCheck className="h-4 w-4" />
-              <span>Switch to Administrator</span>
+              <span>SWITCH TO ADMIN</span>
             </button>
             <button
               onClick={() => setIsAuthModalOpen(true)}
-              className="px-3 py-2 rounded-xl bg-[#222222] text-xs font-bold text-neutral-300 hover:text-white"
+              className="px-3 py-2 rounded-xl bg-[#1c1c1c] text-xs font-mono text-neutral-300 hover:text-white border border-[#2a2a2a]"
             >
-              Sign In
+              SIGN IN
             </button>
           </div>
         </div>
       )}
 
-      {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#222222] pb-6">
+      {/* Editorial Header — Atelier Studio Workbench */}
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-[#1c1c1c] pb-8">
         <div>
-          <div className="inline-flex items-center gap-1.5 text-xs font-mono text-[#FF6B2C] mb-2 uppercase tracking-wider">
-            <ShieldCheck className="h-4 w-4" />
-            <span>Catalogue Studio & Hook Timestamp Verification</span>
+          <div className="flex items-center gap-2 text-xs font-mono tracking-wider text-[#999999] mb-2 uppercase">
+            <span className="h-2 w-2 rounded-full bg-[#FF6B2C]" />
+            <span className="text-[#FF6B2C] font-bold">ATELIER WORKBENCH // DSP LAB</span>
+            <span className="text-neutral-600">•</span>
+            <span>SECTION BOUNDARY & HOOK VERIFICATION</span>
           </div>
-          <h1 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight uppercase">
-            Manual Song Management
+          <h1 className="text-4xl sm:text-5xl font-black text-white font-display uppercase tracking-tight">
+            Catalogue Studio
           </h1>
-          <p className="mt-1 text-sm text-neutral-400">
-            Manually upload audio files, edit metadata, set hook boundaries with timeline controls, and import/export spreadsheets.
+          <p className="mt-2 text-sm text-[#999999] max-w-2xl leading-relaxed">
+            Manually upload audio assets, calibrate hook and verse boundaries with timeline scrubber controls, run DSP phrase analysis, and manage the 22-column master catalogue.
           </p>
         </div>
 
@@ -244,28 +251,28 @@ export default function AdminPage() {
               setSongToEdit(null);
               setIsEditModalOpen(true);
             }}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#FF6B2C] hover:bg-[#ff7d45] text-white font-bold text-xs shadow-[0_0_15px_-3px_rgba(255,107,44,0.4)] transition-all"
+            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#FF6B2C] hover:bg-[#ff7d45] text-white font-bold font-mono text-xs shadow-[0_0_15px_-3px_rgba(255,107,44,0.4)] transition-all"
           >
             <Plus className="h-4 w-4" />
-            <span>Add New Song</span>
+            <span>ADD NEW RECORDING</span>
           </button>
 
           {/* Excel / CSV Catalogue */}
           <button
             onClick={() => setIsImportModalOpen(true)}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#171717] border border-[#2e2e2e] hover:border-[#FF6B2C] text-xs font-semibold text-neutral-200 hover:text-white transition-all"
+            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#141414] border border-[#262626] hover:border-[#FF6B2C] text-xs font-mono text-neutral-200 hover:text-white transition-all"
           >
             <FileSpreadsheet className="h-4 w-4 text-[#FF6B2C]" />
-            <span>Excel / CSV Manager</span>
+            <span>SPREADSHEET HUB</span>
           </button>
 
           {/* Save & Approve */}
           <button
             onClick={handleSaveApprove}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#222222] hover:bg-[#2c2c2c] text-white font-bold text-xs border border-[#333333] transition-all"
+            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#1c1c1c] hover:bg-[#282828] text-white font-bold font-mono text-xs border border-[#2e2e2e] transition-all"
           >
             <Save className="h-4 w-4" />
-            <span>Save All</span>
+            <span>SAVE APPROVALS</span>
           </button>
         </div>
       </div>
@@ -278,40 +285,42 @@ export default function AdminPage() {
         </div>
       )}
 
-      {/* Disclaimer on Automatic Analysis */}
-      <div className="p-4 rounded-xl bg-[#171717] border border-[#262626] text-xs text-neutral-400 flex items-start gap-3">
+      {/* Human DJ Hook Verification Callout */}
+      <div className="p-4 rounded-2xl bg-[#111111] border border-[#1c1c1c] text-xs text-[#999999] flex items-start gap-3">
         <Sparkles className="h-5 w-5 text-[#FF6B2C] shrink-0 mt-0.5" />
         <div className="space-y-1">
-          <strong className="text-white block">Automatic Analysis vs. Human DJ Hook Verification:</strong>
+          <strong className="text-white font-mono block uppercase">
+            Deterministic DSP Analysis vs. Human DJ Hook Verification:
+          </strong>
           <p className="leading-relaxed">
-            Automatic DSP analysis suggests section boundaries based on energy peaks and phrase lengths, but cannot guarantee identification of a song&apos;s most popular hook. Administrators must listen to the audio preview player and check <strong>&quot;Verified Hook&quot;</strong> before it is prioritized for hybrid DJ transitions.
+            Deterministic DSP algorithms suggest section boundaries based on energy envelopes and 32-beat phrase structures, but cannot replace a human DJ&apos;s recognition of the most memorable drop. The administrator must listen to the audio preview player and mark <strong>&quot;Verified Hook&quot;</strong> before it is prioritized for hybrid DJ transitions.
           </p>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        {/* Left: Catalogue List & Filters */}
-        <div className="lg:col-span-4 rounded-2xl bg-[#171717] border border-[#262626] p-4 space-y-3">
-          <div className="flex items-center justify-between pb-2 border-b border-[#222222]">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* Left: Master Stems Catalogue List & Filters */}
+        <div className="lg:col-span-4 rounded-2xl bg-[#111111] border border-[#1c1c1c] p-4 space-y-3">
+          <div className="flex items-center justify-between pb-2 border-b border-[#1c1c1c]">
             <span className="text-xs font-mono uppercase text-neutral-400 font-bold">
-              Catalogue ({filteredCatalogue.length})
+              STEM ARCHIVE ({filteredCatalogue.length})
             </span>
             <div className="flex items-center gap-1">
               <button
                 onClick={() => setStatusFilter('all')}
-                className={`text-[10px] font-mono px-2 py-0.5 rounded ${
-                  statusFilter === 'all' ? 'bg-[#FF6B2C] text-white' : 'text-neutral-400'
+                className={`text-[10px] font-mono px-2 py-0.5 rounded transition-all ${
+                  statusFilter === 'all' ? 'bg-[#FF6B2C] text-white font-bold' : 'text-neutral-400 hover:text-white'
                 }`}
               >
-                All
+                ALL
               </button>
               <button
                 onClick={() => setStatusFilter('pending')}
-                className={`text-[10px] font-mono px-2 py-0.5 rounded ${
-                  statusFilter === 'pending' ? 'bg-[#FF6B2C] text-white' : 'text-neutral-400'
+                className={`text-[10px] font-mono px-2 py-0.5 rounded transition-all ${
+                  statusFilter === 'pending' ? 'bg-[#FF6B2C] text-white font-bold' : 'text-neutral-400 hover:text-white'
                 }`}
               >
-                Pending
+                PENDING
               </button>
             </div>
           </div>
@@ -321,14 +330,14 @@ export default function AdminPage() {
             <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-neutral-500" />
             <input
               type="text"
-              placeholder="Search catalogue..."
+              placeholder="Search title, artist, genre..."
               value={searchFilter}
               onChange={(e) => setSearchFilter(e.target.value)}
-              className="w-full rounded-lg bg-[#141414] border border-[#262626] pl-8 pr-3 py-1.5 text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-[#FF6B2C]"
+              className="w-full rounded-xl bg-[#0c0c0c] border border-[#242424] pl-8 pr-3 py-2 text-xs font-mono text-white placeholder-neutral-500 focus:outline-none focus:border-[#FF6B2C]"
             />
           </div>
 
-          <div className="space-y-2 max-h-[640px] overflow-y-auto pr-1">
+          <div className="space-y-2 max-h-[660px] overflow-y-auto pr-1">
             {filteredCatalogue.map((song) => {
               const isSelected = song.id === selectedSongId;
               const hasVerifiedHook = song.sections.some((s) => s.isVerifiedHook);
@@ -339,21 +348,21 @@ export default function AdminPage() {
                   onClick={() => setSelectedSongId(song.id)}
                   className={`w-full text-left p-3 rounded-xl border transition-all flex items-center justify-between cursor-pointer group ${
                     isSelected
-                      ? 'bg-[#1e1713] border-[#FF6B2C] shadow-[0_0_15px_-3px_rgba(255,107,44,0.3)]'
-                      : 'bg-[#141414] border-[#222222] hover:border-[#333333]'
+                      ? 'bg-[#181310] border-[#FF6B2C] shadow-[0_0_15px_-3px_rgba(255,107,44,0.3)]'
+                      : 'bg-[#141414] border-[#1e1e1e] hover:border-[#2e2e2e]'
                   }`}
                 >
-                  <div className="flex items-center gap-3 truncate">
+                  <div className="flex items-center gap-3 truncate min-w-0">
                     <img
                       src={song.artworkUrl}
                       alt={song.title}
-                      className="h-10 w-10 rounded-lg object-cover shrink-0"
+                      className="h-10 w-10 rounded-lg object-cover shrink-0 border border-[#262626]"
                     />
                     <div className="truncate">
                       <h4 className="text-xs font-bold text-white truncate group-hover:text-[#FF6B2C] transition-colors">
                         {song.title}
                       </h4>
-                      <p className="text-[11px] text-neutral-400 truncate">{song.artist}</p>
+                      <p className="text-[11px] text-[#999999] truncate">{song.artist}</p>
                     </div>
                   </div>
 
@@ -362,7 +371,7 @@ export default function AdminPage() {
                       {song.camelotKey} • {song.bpm}
                     </span>
                     <span
-                      className={`text-[9px] font-mono font-semibold ${
+                      className={`text-[9px] font-mono font-bold ${
                         hasVerifiedHook ? 'text-emerald-400' : 'text-amber-400'
                       }`}
                     >
@@ -377,18 +386,18 @@ export default function AdminPage() {
 
         {/* Right: Audio Preview Player & Hook Section Studio */}
         {activeSong && (
-          <div className="lg:col-span-8 rounded-2xl bg-[#171717] border border-[#262626] p-6 space-y-6">
+          <div className="lg:col-span-8 rounded-2xl bg-[#111111] border border-[#1c1c1c] p-6 space-y-6">
             {/* Song Meta Header with Edit / Delete actions */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#242424]">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#1c1c1c]">
               <div className="flex items-center gap-4">
                 <img
                   src={activeSong.artworkUrl}
                   alt={activeSong.title}
-                  className="h-16 w-16 rounded-xl object-cover"
+                  className="h-16 w-16 rounded-xl object-cover border border-[#262626]"
                 />
                 <div>
-                  <h3 className="text-lg font-black text-white">{activeSong.title}</h3>
-                  <p className="text-xs text-neutral-400">
+                  <h3 className="text-lg font-black font-display text-white">{activeSong.title}</h3>
+                  <p className="text-xs text-[#999999]">
                     {activeSong.artist} • {activeSong.album} ({activeSong.language || 'English'})
                   </p>
                   <div className="mt-1 flex items-center gap-2 text-xs font-mono text-[#FF6B2C]">
@@ -407,15 +416,15 @@ export default function AdminPage() {
                     setSongToEdit(activeSong);
                     setIsEditModalOpen(true);
                   }}
-                  className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#222222] hover:bg-[#2c2c2c] text-neutral-200 text-xs font-semibold border border-[#333333] transition-colors"
+                  className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#181818] hover:bg-[#242424] text-neutral-200 text-xs font-mono font-bold border border-[#2a2a2a] transition-colors"
                 >
                   <Edit className="h-3.5 w-3.5" />
-                  <span>Edit Info</span>
+                  <span>EDIT METADATA</span>
                 </button>
 
                 <button
                   onClick={() => handleDeleteSong(activeSong)}
-                  className="p-2 rounded-xl bg-[#222222] hover:bg-red-950/40 text-neutral-400 hover:text-red-400 border border-[#333333] transition-colors"
+                  className="p-2 rounded-xl bg-[#181818] hover:bg-red-950/40 text-neutral-400 hover:text-red-400 border border-[#2a2a2a] transition-colors"
                   title="Delete track"
                 >
                   <Trash2 className="h-4 w-4" />
@@ -424,21 +433,21 @@ export default function AdminPage() {
                 <button
                   disabled={isAnalyzing}
                   onClick={handleRunDSPAnalysis}
-                  className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#222222] hover:bg-[#2c2c2c] text-neutral-200 text-xs font-mono border border-[#333333] transition-colors disabled:opacity-40"
+                  className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#181818] hover:bg-[#242424] text-neutral-200 text-xs font-mono font-bold border border-[#2a2a2a] transition-colors disabled:opacity-40"
                 >
                   <Zap className={`h-3.5 w-3.5 text-[#FF6B2C] ${isAnalyzing ? 'animate-spin' : ''}`} />
-                  <span>{isAnalyzing ? 'Analyzing...' : 'Auto DSP'}</span>
+                  <span>{isAnalyzing ? 'ANALYZING...' : 'RUN DSP'}</span>
                 </button>
               </div>
             </div>
 
             {/* Audio Preview Player & Visual Timeline Scrubber */}
-            <div className="p-5 rounded-2xl bg-[#141414] border border-[#242424] space-y-4">
+            <div className="p-5 rounded-2xl bg-[#0d0d0d] border border-[#1c1c1c] space-y-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <button
                     onClick={handlePlayPause}
-                    className="h-11 w-11 rounded-xl bg-[#FF6B2C] hover:bg-[#ff7d45] flex items-center justify-center text-white shadow-[0_0_15px_-3px_rgba(255,107,44,0.5)] transition-all"
+                    className="h-11 w-11 rounded-xl bg-[#FF6B2C] hover:bg-[#ff7d45] flex items-center justify-center text-white shadow-[0_0_20px_-3px_rgba(255,107,44,0.5)] transition-all"
                   >
                     {isPlayingAudio ? (
                       <Pause className="h-5 w-5 fill-white" />
@@ -447,25 +456,25 @@ export default function AdminPage() {
                     )}
                   </button>
                   <div>
-                    <span className="text-xs font-mono font-bold text-white block">
-                      AUDIO PREVIEW & TIMELINE
+                    <span className="text-xs font-mono font-bold text-white block uppercase">
+                      TIMELINE SCRUBBER & AUDITION
                     </span>
                     <span className="text-[11px] font-mono text-neutral-400">
-                      Playhead: <strong className="text-[#FF6B2C]">{playbackTime.toFixed(1)}s</strong> / {activeSong.duration}s
+                      PLAYHEAD: <strong className="text-[#FF6B2C]">{playbackTime.toFixed(1)}s</strong> / {activeSong.duration}s
                     </span>
                   </div>
                 </div>
 
                 {activeLoopSection && (
                   <span className="px-2.5 py-1 rounded-md bg-[#FF6B2C]/10 border border-[#FF6B2C]/30 text-[10px] font-mono text-[#FF6B2C] font-bold">
-                    LOOP ACTIVE
+                    LOOP LOCK ACTIVE
                   </span>
                 )}
               </div>
 
-              {/* Visual Timeline Bar */}
+              {/* Visual Timeline Bar with Sections Placed */}
               <div className="space-y-1.5">
-                <div className="relative h-10 w-full bg-[#181818] rounded-xl overflow-hidden border border-[#2a2a2a] cursor-pointer">
+                <div className="relative h-11 w-full bg-[#141414] rounded-xl overflow-hidden border border-[#242424] cursor-pointer">
                   {/* Section blocks colored on timeline */}
                   {activeSong.sections.map((sec) => {
                     const leftPct = (sec.startTime / activeSong.duration) * 100;
@@ -509,7 +518,7 @@ export default function AdminPage() {
 
               {/* Quick Timestamp Marking Buttons */}
               <div className="flex flex-wrap items-center gap-2 pt-1 text-[11px] font-mono">
-                <span className="text-neutral-500">Quick Mark:</span>
+                <span className="text-neutral-500 uppercase">CUE MARK:</span>
                 <button
                   onClick={() => {
                     const hookSec = activeSong.sections.find((s) => s.type === 'hook');
@@ -517,9 +526,9 @@ export default function AdminPage() {
                       handleUpdateSection(hookSec.id, { startTime: Math.round(playbackTime) });
                     }
                   }}
-                  className="px-2 py-1 rounded bg-[#222222] hover:bg-[#2e2e2e] text-neutral-300 hover:text-white border border-[#333333]"
+                  className="px-2.5 py-1 rounded-lg bg-[#181818] hover:bg-[#242424] text-neutral-300 hover:text-white border border-[#2a2a2a]"
                 >
-                  Set as Hook Start ({playbackTime.toFixed(0)}s)
+                  SET HOOK START ({playbackTime.toFixed(0)}s)
                 </button>
 
                 <button
@@ -529,17 +538,17 @@ export default function AdminPage() {
                       handleUpdateSection(hookSec.id, { endTime: Math.round(playbackTime) });
                     }
                   }}
-                  className="px-2 py-1 rounded bg-[#222222] hover:bg-[#2e2e2e] text-neutral-300 hover:text-white border border-[#333333]"
+                  className="px-2.5 py-1 rounded-lg bg-[#181818] hover:bg-[#242424] text-neutral-300 hover:text-white border border-[#2a2a2a]"
                 >
-                  Set as Hook End ({playbackTime.toFixed(0)}s)
+                  SET HOOK END ({playbackTime.toFixed(0)}s)
                 </button>
               </div>
             </div>
 
             {/* Hook & Section Boundaries List */}
             <div className="space-y-4">
-              <h4 className="text-sm font-bold text-white uppercase tracking-wider">
-                Song Sections & Hook Identification
+              <h4 className="text-xs font-mono font-bold text-white uppercase tracking-wider">
+                SONG SECTIONS & HOOK CALIBRATION
               </h4>
 
               <div className="space-y-3">
@@ -550,8 +559,8 @@ export default function AdminPage() {
                       key={sec.id}
                       className={`rounded-xl border p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-all ${
                         isPlayingSec
-                          ? 'bg-[#1e1713] border-[#FF6B2C]'
-                          : 'bg-[#141414] border-[#242424]'
+                          ? 'bg-[#181310] border-[#FF6B2C]'
+                          : 'bg-[#141414] border-[#1e1e1e]'
                       }`}
                     >
                       <div className="flex items-center gap-3">
@@ -561,7 +570,7 @@ export default function AdminPage() {
                           className={`h-9 w-9 rounded-lg flex items-center justify-center transition-all ${
                             isPlayingSec
                               ? 'bg-[#FF6B2C] text-white shadow-[0_0_12px_rgba(255,107,44,0.6)]'
-                              : 'bg-[#222222] text-neutral-300 hover:text-white hover:bg-[#2c2c2c]'
+                              : 'bg-[#1c1c1c] text-neutral-300 hover:text-white hover:bg-[#282828] border border-[#2a2a2a]'
                           }`}
                         >
                           {isPlayingSec ? (
@@ -574,7 +583,7 @@ export default function AdminPage() {
                         <div>
                           <div className="flex items-center gap-2">
                             <span className="text-xs font-bold text-white">{sec.label}</span>
-                            <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#222222] text-[#FF6B2C] uppercase font-bold">
+                            <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#1c1c1c] text-[#FF6B2C] uppercase font-bold border border-[#282828]">
                               {sec.type}
                             </span>
                           </div>
@@ -586,26 +595,26 @@ export default function AdminPage() {
 
                       <div className="flex flex-wrap items-center gap-3">
                         <div className="flex items-center gap-1.5 text-xs font-mono">
-                          <span className="text-neutral-500">Start (s):</span>
+                          <span className="text-neutral-500">START:</span>
                           <input
                             type="number"
                             value={sec.startTime}
                             onChange={(e) =>
                               handleUpdateSection(sec.id, { startTime: Number(e.target.value) })
                             }
-                            className="w-16 rounded-lg bg-[#1c1c1c] border border-[#2e2e2e] px-2 py-1 text-white text-center text-xs font-mono"
+                            className="w-16 rounded-lg bg-[#0c0c0c] border border-[#282828] px-2 py-1 text-white text-center text-xs font-mono focus:border-[#FF6B2C] focus:outline-none"
                           />
                         </div>
 
                         <div className="flex items-center gap-1.5 text-xs font-mono">
-                          <span className="text-neutral-500">End (s):</span>
+                          <span className="text-neutral-500">END:</span>
                           <input
                             type="number"
                             value={sec.endTime}
                             onChange={(e) =>
                               handleUpdateSection(sec.id, { endTime: Number(e.target.value) })
                             }
-                            className="w-16 rounded-lg bg-[#1c1c1c] border border-[#2e2e2e] px-2 py-1 text-white text-center text-xs font-mono"
+                            className="w-16 rounded-lg bg-[#0c0c0c] border border-[#282828] px-2 py-1 text-white text-center text-xs font-mono focus:border-[#FF6B2C] focus:outline-none"
                           />
                         </div>
 
@@ -616,9 +625,9 @@ export default function AdminPage() {
                             onChange={(e) =>
                               handleUpdateSection(sec.id, { isVerifiedHook: e.target.checked })
                             }
-                            className="accent-[#FF6B2C] h-4 w-4 rounded"
+                            className="accent-[#FF6B2C] h-4 w-4 rounded cursor-pointer"
                           />
-                          <span className="font-bold text-[#FF6B2C]">Verified Hook</span>
+                          <span className="font-bold text-[#FF6B2C]">VERIFIED HOOK</span>
                         </label>
                       </div>
                     </div>
@@ -628,29 +637,29 @@ export default function AdminPage() {
             </div>
 
             {/* Licensing & Rights Management */}
-            <div className="pt-4 border-t border-[#242424] space-y-4">
+            <div className="pt-4 border-t border-[#1c1c1c] space-y-4">
               <div>
-                <h4 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
+                <h4 className="text-xs font-mono font-bold text-white uppercase tracking-wider flex items-center gap-2">
                   <FileCheck className="h-4 w-4 text-emerald-400" />
-                  Licensing & Audio Processing Permissions
+                  LICENSING & AUDIO PROCESSING PERMISSIONS
                 </h4>
-                <p className="text-xs text-neutral-400">
+                <p className="text-xs text-[#999999] mt-0.5">
                   Strict legal confirmation for streaming, downloading/caching, analysis, editing, and remixing.
                 </p>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs font-mono">
-                <div className="p-3 rounded-xl bg-[#141414] border border-[#262626] space-y-1">
-                  <span className="text-neutral-500 block">Licensing Provider:</span>
+                <div className="p-3 rounded-xl bg-[#0c0c0c] border border-[#242424] space-y-1">
+                  <span className="text-neutral-500 block">LICENSING PROVIDER:</span>
                   <span className="text-white font-bold">{activeSong.licensing.provider}</span>
                 </div>
-                <div className="p-3 rounded-xl bg-[#141414] border border-[#262626] space-y-1">
-                  <span className="text-neutral-500 block">License Identifier:</span>
+                <div className="p-3 rounded-xl bg-[#0c0c0c] border border-[#242424] space-y-1">
+                  <span className="text-neutral-500 block">LICENSE IDENTIFIER:</span>
                   <span className="text-[#FF6B2C] font-bold">{activeSong.licensing.licenseId}</span>
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-4 text-xs text-neutral-300">
+              <div className="flex flex-wrap items-center gap-4 text-xs font-mono text-neutral-300">
                 <label className="flex items-center gap-2 cursor-pointer">
                   <input
                     type="checkbox"

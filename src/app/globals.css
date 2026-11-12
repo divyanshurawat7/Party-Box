@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700&display=swap');
 @import "tailwindcss";
 
 @layer base {
@@ -5,73 +6,101 @@
     --bg-primary: #090909;
     --bg-secondary: #111111;
     --bg-card: #171717;
-    --bg-card-hover: #1f1f1f;
+    --bg-card-hover: #1c1c1c;
     --accent-orange: #FF6B2C;
-    --accent-orange-glow: rgba(255, 107, 44, 0.25);
-    --accent-orange-dim: rgba(255, 107, 44, 0.1);
+    --accent-orange-glow: rgba(255, 107, 44, 0.2);
     --text-primary: #FFFFFF;
-    --text-secondary: #9CA3AF;
-    --text-muted: #6B7280;
-    --border-subtle: #222222;
-    --border-active: rgba(255, 107, 44, 0.4);
+    --text-secondary: #999999;
+    --text-muted: #666666;
+    --border-hairline: #1c1c1c;
+    --border-subtle: #242424;
+    --border-active: #FF6B2C;
   }
 
   body {
     background-color: var(--bg-primary);
     color: var(--text-primary);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     overflow-x: hidden;
     selection-background-color: #FF6B2C;
     selection-color: #FFFFFF;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+    letter-spacing: -0.03em;
+  }
+
+  .font-mono, .code-mono {
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: -0.02em;
   }
 }
 
-/* Custom DJ & Audio UI Utilities */
-.bg-partydark-primary {
-  background-color: #090909;
+/* Subtle Analog Hardware Dot Matrix Texture */
+.bg-studio-grid {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 24px 24px;
 }
 
-.bg-partydark-secondary {
-  background-color: #111111;
+.bg-studio-dots {
+  background-image: radial-gradient(rgba(255, 107, 44, 0.08) 1px, transparent 1px);
+  background-size: 32px 32px;
 }
 
-.bg-partydark-card {
-  background-color: #171717;
+/* Vinyl Platter Grooves */
+.vinyl-grooves {
+  background: repeating-radial-gradient(
+    circle at center,
+    #111111 0px,
+    #111111 2px,
+    #0c0c0c 3px,
+    #0c0c0c 5px
+  );
 }
 
-.bg-partydark-card-hover:hover {
-  background-color: #1f1f1f;
+/* Hairline Hardware Accent Line */
+.hairline-b {
+  border-bottom: 1px solid #1c1c1c;
 }
 
-.text-partyorange {
-  color: #FF6B2C;
+/* Rotary Knobs & Sliders Custom Styling */
+input[type='range'] {
+  accent-color: #FF6B2C;
 }
 
-.bg-partyorange {
-  background-color: #FF6B2C;
+/* LED Meters */
+.led-meter {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 2px;
 }
 
-.border-partyorange {
-  border-color: #FF6B2C;
+.led-bar {
+  height: 3px;
+  width: 100%;
+  background-color: #1a1a1a;
+  border-radius: 1px;
 }
 
-.border-partydark {
-  border-color: #222222;
+.led-bar.active-green {
+  background-color: #10B981;
+  box-shadow: 0 0 4px rgba(16, 185, 129, 0.6);
 }
 
-.glow-orange {
-  box-shadow: 0 0 25px -4px rgba(255, 107, 44, 0.35);
+.led-bar.active-amber {
+  background-color: #F59E0B;
+  box-shadow: 0 0 4px rgba(245, 158, 11, 0.6);
 }
 
-.glow-orange-subtle {
-  box-shadow: 0 0 15px -3px rgba(255, 107, 44, 0.15);
+.led-bar.active-red {
+  background-color: #EF4444;
+  box-shadow: 0 0 4px rgba(239, 68, 68, 0.8);
 }
 
-.glow-orange-text {
-  text-shadow: 0 0 16px rgba(255, 107, 44, 0.6);
-}
-
-/* Custom scrollbars */
+/* Custom Scrollbar for Studio Tables */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -82,11 +111,10 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #222222;
+  background: #242424;
   border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
   background: #FF6B2C;
 }
-

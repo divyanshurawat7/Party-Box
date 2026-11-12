@@ -2,369 +2,367 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { Play, Sparkles, Disc3, ArrowRight, Music, Sliders, ShieldCheck, Flame, Radio, Zap } from 'lucide-react';
+import {
+  Play,
+  Disc3,
+  ArrowRight,
+  Sliders,
+  Sparkles,
+  ArrowUpRight,
+  Volume2,
+  Clock,
+  Radio,
+  Music2,
+  Check,
+} from 'lucide-react';
 import { useDJ } from '@/context/DJContext';
 import { WaveformVisualizer } from '@/components/WaveformVisualizer';
 import { DEMO_SONGS } from '@/lib/music/DemoMusicProvider';
 
 export default function LandingPage() {
-  const { queue, startDJMix, isPlaying } = useDJ();
+  const { queue, startDJMix, isPlaying, togglePlay } = useDJ();
 
-  const featuredSessions = [
+  const curatedSessions = [
     {
-      title: 'Peak Sunset Rooftop',
-      genre: 'Tech House & Melodic',
-      bpmRange: '124 - 127 BPM',
-      tracksCount: 5,
-      energy: '94% Peak Energy',
+      title: 'Afterhours Warehouse',
+      sub: 'Tech House & Melodic Peak',
+      tempo: '126 BPM • 8A Key',
+      runtime: '5 Tracks • 6m 40s',
       cover: DEMO_SONGS[0].artworkUrl,
-      songs: [DEMO_SONGS[0], DEMO_SONGS[1], DEMO_SONGS[7]],
+      accent: '#FF6B2C',
+      tracklist: ['Neon Nights Anthem', 'Midnight Riviera', 'Hyperdrive Festival'],
     },
     {
-      title: 'Afrobeats Ignition',
-      genre: 'Afro-Fusion & Amapiano',
-      bpmRange: '112 - 116 BPM',
-      tracksCount: 4,
-      energy: '89% Groove',
+      title: 'Amapiano Sunrise',
+      sub: 'Lagos & Johannesburg Rhythms',
+      tempo: '112 BPM • 9B Key',
+      runtime: '4 Tracks • 5m 15s',
       cover: DEMO_SONGS[2].artworkUrl,
-      songs: [DEMO_SONGS[2], DEMO_SONGS[4]],
+      accent: '#FFA26B',
+      tracklist: ['Lagos Fire', 'Fuego Caliente', 'Sunset Chords'],
     },
     {
-      title: 'Neon Cyber Midnight',
-      genre: 'Synthwave & Dark Electro',
-      bpmRange: '126 - 128 BPM',
-      tracksCount: 6,
-      energy: '98% Adrenaline',
+      title: 'Synthwave Velocity',
+      sub: 'Dark Electro & Neon Drives',
+      tempo: '128 BPM • 7A Key',
+      runtime: '4 Tracks • 5m 50s',
       cover: DEMO_SONGS[3].artworkUrl,
-      songs: [DEMO_SONGS[3], DEMO_SONGS[7]],
+      accent: '#FF5500',
+      tracklist: ['Cyberpunk Tokyo 3AM', 'Block Party Bounce', 'Hyperdrive'],
     },
   ];
 
   return (
-    <div className="relative min-h-screen overflow-hidden">
-      {/* Hero Section */}
-      <section className="relative pt-20 pb-28 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
-        <div className="text-center max-w-4xl mx-auto space-y-6">
-          {/* Badge */}
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#171717] border border-[#2A2A2A] text-xs font-medium text-neutral-300">
-            <Sparkles className="h-3.5 w-3.5 text-[#FF6B2C]" />
-            <span>Continuous Hybrid Hook-Based DJ Engine</span>
-            <span className="text-[#FF6B2C] font-semibold">• 100% User Track Control</span>
+    <div className="relative min-h-screen">
+      {/* 1. HERO SECTION: Side B & Noctra Inspired Editorial Composition */}
+      <section className="relative pt-12 pb-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto border-b border-[#1c1c1c]">
+        {/* Editorial Broadcast Top-Bar Header */}
+        <div className="flex flex-wrap items-center justify-between gap-4 pb-8 mb-12 border-b border-[#171717] text-xs font-mono text-[#666666]">
+          <div className="flex items-center gap-3">
+            <span className="flex items-center gap-1.5 text-white font-bold">
+              <span className="h-2 w-2 rounded-full bg-[#FF6B2C] animate-ping" />
+              PARTYMODE ENGINE V2.4
+            </span>
+            <span>/</span>
+            <span>DUAL-DECK WEB AUDIO WORKLET</span>
           </div>
 
-          {/* Headline */}
-          <h1 className="text-5xl sm:text-7xl font-black tracking-tight text-white uppercase leading-[1.08]">
-            YOUR MUSIC. <br />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-white via-neutral-200 to-[#FF6B2C]">
-              YOUR VIBE.
-            </span>{' '}
-            <br />
-            YOUR <span className="text-[#FF6B2C]">AI DJ.</span>
-          </h1>
-
-          {/* Subheading */}
-          <p className="text-lg sm:text-2xl text-neutral-400 font-normal max-w-2xl mx-auto leading-relaxed">
-            Pick your favourite tracks. Let AI mix the party.
-          </p>
-
-          <p className="text-sm text-neutral-500 max-w-xl mx-auto">
-            Unlike standard streaming shuffles, PARTYMODE never chooses random songs. You pick every track; our AI aligns hooks, matches beats, and executes seamless club transitions.
-          </p>
-
-          {/* CTA Buttons */}
-          <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-4">
-            <Link
-              href="/player"
-              onClick={() => {
-                if (!isPlaying) startDJMix();
-              }}
-              className="w-full sm:w-auto flex items-center justify-center gap-3 px-8 py-4 rounded-xl bg-[#FF6B2C] text-white font-bold text-base shadow-[0_0_30px_-5px_rgba(255,107,44,0.5)] hover:bg-[#ff7d45] hover:scale-102 transition-all active:scale-95"
-            >
-              <Play className="h-5 w-5 fill-white" />
-              <span>Start Mixing Now</span>
-            </Link>
-
-            <Link
-              href="/discover"
-              className="w-full sm:w-auto flex items-center justify-center gap-3 px-8 py-4 rounded-xl bg-[#171717] border border-[#2e2e2e] text-neutral-200 font-semibold text-base hover:bg-[#202020] hover:text-white transition-all"
-            >
-              <Music className="h-5 w-5 text-[#FF6B2C]" />
-              <span>Explore Music Catalogue</span>
-            </Link>
-          </div>
-
-          {/* Live Waveform Preview in Hero */}
-          <div className="pt-8 max-w-2xl mx-auto">
-            <div className="text-xs uppercase font-mono tracking-wider text-neutral-500 mb-2 flex items-center justify-center gap-2">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#FF6B2C] animate-pulse" />
-              Real-time Web Audio Synthesized Engine
-            </div>
-            <WaveformVisualizer height={56} barColor="#FF6B2C" />
+          <div className="flex items-center gap-4">
+            <span className="hidden sm:inline">ZERO RANDOM SELECTION • 100% USER CURATED</span>
+            <span className="text-[#FF6B2C] font-semibold">44.1kHz • 24-BIT MASTER</span>
           </div>
         </div>
-      </section>
 
-      {/* The Core Experience Architecture Section */}
-      <section className="py-20 bg-[#111111] border-y border-[#1f1f1f]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-3xl mx-auto mb-14">
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight uppercase">
-              The Signature <span className="text-[#FF6B2C]">Hook Transition</span>
-            </h2>
-            <p className="mt-3 text-neutral-400 text-base">
-              No dead air. No awkward crossfades. Constant dancefloor energy arranged seamlessly from your exact queue.
+        {/* Asymmetrical Hero Layout */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+          {/* Left Column: Bold Typography & Manifesto */}
+          <div className="lg:col-span-7 space-y-6">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded bg-[#141414] border border-[#222222] text-[11px] font-mono text-[#999999]">
+              <Sparkles className="h-3 w-3 text-[#FF6B2C]" />
+              <span>THE INTELLIGENT AUTOMATIC DJ PLATFORM</span>
+            </div>
+
+            {/* Exact Required Headline */}
+            <h1 className="text-5xl sm:text-7xl lg:text-[5.4rem] font-black tracking-tight text-white uppercase leading-[0.94] font-display">
+              YOU PICK <br />
+              <span className="text-[#999999]">THE TRACKS.</span> <br />
+              <span className="text-white">WE MAKE </span>
+              <span className="text-[#FF6B2C]">THE MIX.</span>
+            </h1>
+
+            {/* Exact Required Subheading */}
+            <p className="text-lg sm:text-xl text-[#999999] font-normal max-w-xl leading-relaxed pt-2">
+              Your songs. Your order. One seamless DJ experience.
             </p>
-          </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
-            {/* Song A */}
-            <div className="rounded-2xl bg-[#171717] border border-[#262626] p-6 flex flex-col justify-between">
-              <div>
-                <div className="flex items-center justify-between text-xs font-mono text-neutral-400 mb-3">
-                  <span className="text-[#FF6B2C] font-bold">DECK A • LIVE</span>
-                  <span>126 BPM • 8A</span>
-                </div>
-                <h3 className="text-lg font-bold text-white">Song A: The Build</h3>
-                <p className="text-xs text-neutral-400 mt-1">User selected peak anthem</p>
-
-                <div className="mt-5 space-y-2 font-mono text-xs">
-                  <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-[#222222] text-[#FF6B2C]">
-                    <span className="font-bold">01</span>
-                    <span>Hook (Catchy Intro)</span>
-                  </div>
-                  <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-[#1f1f1f] text-neutral-300">
-                    <span className="font-bold text-neutral-500">02</span>
-                    <span>Groove Verse</span>
-                  </div>
-                  <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-[#222222] text-[#FF6B2C]">
-                    <span className="font-bold">03</span>
-                    <span>Peak Drop Hook</span>
-                  </div>
-                </div>
-              </div>
-              <div className="mt-6 pt-4 border-t border-[#262626] text-[11px] text-neutral-400">
-                Incoming phrase alignment armed
-              </div>
-            </div>
-
-            {/* Seamless Transition */}
-            <div className="rounded-2xl bg-gradient-to-b from-[#1b1511] to-[#171717] border border-[#FF6B2C]/40 p-6 flex flex-col justify-between shadow-[0_0_30px_-5px_rgba(255,107,44,0.15)]">
-              <div>
-                <div className="flex items-center justify-center gap-2 text-xs font-mono text-[#FF6B2C] mb-3">
-                  <Flame className="h-4 w-4" />
-                  <span className="font-bold uppercase tracking-wider">AI AUTOMATED MIX</span>
-                </div>
-                <h3 className="text-xl font-black text-white text-center">
-                  Beat-Matched Transition
-                </h3>
-                <p className="text-xs text-neutral-400 text-center mt-1">
-                  8-Bar phrase aligned swap
-                </p>
-
-                <div className="mt-5 space-y-2.5 font-mono text-xs">
-                  <div className="p-2.5 rounded-lg bg-[#261c16] border border-[#FF6B2C]/30 text-neutral-200">
-                    <span className="text-[#FF6B2C] font-bold">1. Phase Lock:</span> Tempo matches 124 → 126 BPM
-                  </div>
-                  <div className="p-2.5 rounded-lg bg-[#261c16] border border-[#FF6B2C]/30 text-neutral-200">
-                    <span className="text-[#FF6B2C] font-bold">2. EQ Bass Swap:</span> Low-cut Deck A, unleash Deck B sub
-                  </div>
-                  <div className="p-2.5 rounded-lg bg-[#261c16] border border-[#FF6B2C]/30 text-neutral-200">
-                    <span className="text-[#FF6B2C] font-bold">3. Equal-Power Ramp:</span> Zero energy loss crossfade
-                  </div>
-                </div>
-              </div>
-
-              <div className="mt-6 pt-4 border-t border-[#38261e] text-center text-xs text-[#FF6B2C] font-semibold">
-                Repeat continuously across your queue
-              </div>
-            </div>
-
-            {/* Song B */}
-            <div className="rounded-2xl bg-[#171717] border border-[#262626] p-6 flex flex-col justify-between">
-              <div>
-                <div className="flex items-center justify-between text-xs font-mono text-neutral-400 mb-3">
-                  <span className="text-emerald-400 font-bold">DECK B • INCOMING</span>
-                  <span>124 BPM • 9A</span>
-                </div>
-                <h3 className="text-lg font-bold text-white">Song B: The Climax</h3>
-                <p className="text-xs text-neutral-400 mt-1">Next track from your selected queue</p>
-
-                <div className="mt-5 space-y-2 font-mono text-xs">
-                  <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-[#222222] text-[#FF6B2C]">
-                    <span className="font-bold">01</span>
-                    <span>Hook (Instant Impact)</span>
-                  </div>
-                  <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-[#1f1f1f] text-neutral-300">
-                    <span className="font-bold text-neutral-500">02</span>
-                    <span>Arp Verse Section</span>
-                  </div>
-                  <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-[#222222] text-[#FF6B2C]">
-                    <span className="font-bold">03</span>
-                    <span>Extended Outro Hook</span>
-                  </div>
-                </div>
-              </div>
-              <div className="mt-6 pt-4 border-t border-[#262626] text-[11px] text-neutral-400">
-                100% User Track Control • Never Random
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 3 Step Workflow */}
-      <section className="py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
-        <div className="text-center max-w-2xl mx-auto mb-16">
-          <span className="text-xs font-mono uppercase tracking-widest text-[#FF6B2C]">
-            How It Works
-          </span>
-          <h2 className="text-3xl sm:text-5xl font-extrabold text-white uppercase tracking-tight mt-2">
-            Total Control. Zero Gaps.
-          </h2>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          <div className="rounded-2xl bg-[#171717] border border-[#262626] p-8 space-y-4 relative group hover:border-[#FF6B2C]/40 transition-colors">
-            <div className="h-12 w-12 rounded-xl bg-[#222222] flex items-center justify-center text-xl font-black text-[#FF6B2C]">
-              1
-            </div>
-            <h3 className="text-xl font-bold text-white">Pick Your Tracks</h3>
-            <p className="text-sm text-neutral-400 leading-relaxed">
-              Search and select songs from our verified licensed catalogue. You decide exactly what plays. No unwanted AI filler songs inserted.
+            <p className="text-xs text-[#666666] max-w-lg leading-relaxed">
+              Standard streaming shuffles leave dead air, awkward fading, and random algorithm picks you didn&apos;t ask for. PARTYMODE guarantees total track control while executing club-grade tempo matching, EQ bass swaps, and rapid hook-to-hook drops.
             </p>
-            <Link
-              href="/discover"
-              className="inline-flex items-center gap-2 text-xs font-bold text-[#FF6B2C] pt-2 hover:underline"
-            >
-              <span>Browse catalogue</span>
-              <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
-          </div>
 
-          <div className="rounded-2xl bg-[#171717] border border-[#262626] p-8 space-y-4 relative group hover:border-[#FF6B2C]/40 transition-colors">
-            <div className="h-12 w-12 rounded-xl bg-[#222222] flex items-center justify-center text-xl font-black text-[#FF6B2C]">
-              2
-            </div>
-            <h3 className="text-xl font-bold text-white">Configure Your Mix</h3>
-            <p className="text-sm text-neutral-400 leading-relaxed">
-              Choose your mixing structure (Hook → Verse → Hook, Hook-Focused, or Longer), set energy curves, and preserve your custom song order.
-            </p>
-            <Link
-              href="/configure"
-              className="inline-flex items-center gap-2 text-xs font-bold text-[#FF6B2C] pt-2 hover:underline"
-            >
-              <span>View mix configurations</span>
-              <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
-          </div>
-
-          <div className="rounded-2xl bg-[#171717] border border-[#262626] p-8 space-y-4 relative group hover:border-[#FF6B2C]/40 transition-colors">
-            <div className="h-12 w-12 rounded-xl bg-[#222222] flex items-center justify-center text-xl font-black text-[#FF6B2C]">
-              3
-            </div>
-            <h3 className="text-xl font-bold text-white">Continuous AI Mixing</h3>
-            <p className="text-sm text-neutral-400 leading-relaxed">
-              Our two-deck Web Audio engine aligns downbeats, equalizes bass frequencies, and synchronizes drops automatically while you party.
-            </p>
-            <Link
-              href="/player"
-              className="inline-flex items-center gap-2 text-xs font-bold text-[#FF6B2C] pt-2 hover:underline"
-            >
-              <span>Launch DJ Player</span>
-              <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* Featured Sessions */}
-      <section className="py-20 bg-[#111111] border-t border-[#1f1f1f]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-10 gap-4">
-            <div>
-              <span className="text-xs font-mono uppercase tracking-widest text-[#FF6B2C]">
-                Ready to party
-              </span>
-              <h2 className="text-3xl font-extrabold text-white tracking-tight mt-1">
-                Featured DJ Mix Presets
-              </h2>
-            </div>
-            <Link
-              href="/queue"
-              className="text-xs font-semibold text-neutral-400 hover:text-white flex items-center gap-1.5"
-            >
-              <span>Manage your active queue ({queue.length} songs)</span>
-              <ArrowRight className="h-3.5 w-3.5 text-[#FF6B2C]" />
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {featuredSessions.map((session, idx) => (
-              <div
-                key={idx}
-                className="group rounded-2xl bg-[#171717] border border-[#262626] overflow-hidden hover:border-[#FF6B2C]/50 transition-all flex flex-col"
+            {/* CTA Group */}
+            <div className="pt-4 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+              <Link
+                href="/player"
+                onClick={() => {
+                  if (!isPlaying) startDJMix();
+                }}
+                className="flex items-center justify-center gap-3 px-8 py-4 rounded-xl bg-[#FF6B2C] hover:bg-[#ff7d45] text-white font-bold text-sm shadow-[0_0_25px_-4px_rgba(255,107,44,0.5)] transition-all active:scale-95 group"
               >
-                <div className="relative h-48 w-full overflow-hidden bg-neutral-900">
+                <Play className="h-4 w-4 fill-white" />
+                <span>START MIXING NOW</span>
+                <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
+              </Link>
+
+              <Link
+                href="/discover"
+                className="flex items-center justify-center gap-2 px-6 py-4 rounded-xl bg-[#141414] hover:bg-[#1c1c1c] border border-[#242424] text-white text-xs font-bold transition-all"
+              >
+                <Music2 className="h-4 w-4 text-[#FF6B2C]" />
+                <span>EXPLORE MUSIC LIBRARY</span>
+              </Link>
+            </div>
+          </div>
+
+          {/* Right Column: Authentic Noctra/Side B Inspired Interactive Studio Platter & Waveform */}
+          <div className="lg:col-span-5 flex flex-col gap-4">
+            <div className="rounded-2xl bg-[#111111] border border-[#1c1c1c] p-6 relative overflow-hidden shadow-2xl">
+              {/* Studio Corner Mark */}
+              <div className="flex items-center justify-between text-[10px] font-mono text-[#666666] pb-4 border-b border-[#1c1c1c]">
+                <span>DECK MONITOR • DUAL 3-BAND</span>
+                <span className="text-[#FF6B2C]">LIVE BUS</span>
+              </div>
+
+              {/* Center Vinyl Platter Artwork with Real Grooves */}
+              <div className="my-6 flex items-center justify-center">
+                <div className="relative h-52 w-52 rounded-full vinyl-grooves border-4 border-[#222222] p-2 flex items-center justify-center shadow-2xl">
+                  {/* Rotating record core */}
+                  <div
+                    className={`relative h-28 w-28 rounded-full overflow-hidden border-2 border-[#FF6B2C] shadow-lg ${
+                      isPlaying ? 'animate-spin' : ''
+                    }`}
+                    style={{ animationDuration: '3s' }}
+                  >
+                    <img
+                      src={DEMO_SONGS[0].artworkUrl}
+                      alt="Neon Nights"
+                      className="h-full w-full object-cover"
+                    />
+                    <div className="absolute inset-0 bg-black/25" />
+                    {/* Center spindle spindle hole */}
+                    <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-5 w-5 rounded-full bg-[#090909] border border-white" />
+                  </div>
+                </div>
+              </div>
+
+              {/* Now Playing Live Readout */}
+              <div className="space-y-1 text-center">
+                <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-[#171717] border border-[#242424] text-[10px] font-mono text-[#FF6B2C]">
+                  <span>HOOK 1: 0:15 - 0:45 (VERIFIED)</span>
+                </div>
+                <h3 className="text-base font-bold text-white font-display">Neon Nights Anthem</h3>
+                <p className="text-xs text-[#999999]">Kroma & The Pulse • 126 BPM • 8A</p>
+              </div>
+
+              {/* Live Canvas Spectrum */}
+              <div className="pt-4">
+                <WaveformVisualizer height={46} barColor="#FF6B2C" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 2. THE HOOK SEQUENCE ARCHITECTURE: Side B Style Audio Schematic */}
+      <section className="py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto border-b border-[#1c1c1c]">
+        <div className="max-w-3xl mb-14 space-y-3">
+          <span className="text-xs font-mono text-[#FF6B2C] uppercase tracking-widest block font-bold">
+            THE ENGINE ARCHITECTURE
+          </span>
+          <h2 className="text-3xl sm:text-5xl font-black text-white uppercase tracking-tight font-display">
+            The Continuous Hybrid Hook Mix
+          </h2>
+          <p className="text-sm text-[#999999] leading-relaxed">
+            Standard DJ mixes either wait 4 minutes for a full track to end or cut songs abruptly. PARTYMODE sequences the catchiest vocal hooks, grooves through verses, and aligns seamless 8-bar drops into the next user-selected song.
+          </p>
+        </div>
+
+        {/* Schematic Mixer Strip (Non-Generic Card Design) */}
+        <div className="rounded-2xl bg-[#111111] border border-[#1c1c1c] p-6 lg:p-8 space-y-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            {/* Stage 1: Song A */}
+            <div className="lg:col-span-4 p-5 rounded-xl bg-[#141414] border border-[#222222] space-y-4">
+              <div className="flex items-center justify-between text-xs font-mono">
+                <span className="text-[#FF6B2C] font-bold">STAGE 01 • DECK A</span>
+                <span className="text-neutral-400">126 BPM • 8A Key</span>
+              </div>
+              <h3 className="text-lg font-bold text-white font-display">User Track A</h3>
+              <div className="space-y-1.5 font-mono text-xs">
+                <div className="p-2 rounded bg-[#1c1c1c] text-[#FF6B2C] flex items-center justify-between">
+                  <span>01. Main Vocal Hook</span>
+                  <span className="text-[10px] text-neutral-500">0:15 - 0:45</span>
+                </div>
+                <div className="p-2 rounded bg-[#171717] text-[#999999] flex items-center justify-between">
+                  <span>02. Groove Verse</span>
+                  <span className="text-[10px] text-neutral-500">0:45 - 1:15</span>
+                </div>
+                <div className="p-2 rounded bg-[#1c1c1c] text-[#FF6B2C] flex items-center justify-between">
+                  <span>03. Peak Hook Drop</span>
+                  <span className="text-[10px] text-neutral-500">1:15 - 1:45</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Stage 2: Automated Transition Centerpiece */}
+            <div className="lg:col-span-4 p-5 rounded-xl bg-gradient-to-b from-[#1c1410] to-[#141414] border border-[#FF6B2C]/40 space-y-4 relative">
+              <div className="flex items-center justify-center gap-1.5 text-xs font-mono text-[#FF6B2C] font-bold">
+                <Sparkles className="h-4 w-4" />
+                <span>8-BAR AUTOMATED MIX</span>
+              </div>
+              <h3 className="text-center text-lg font-black text-white font-display">
+                Harmonic Phrase Transition
+              </h3>
+              <div className="space-y-2 text-xs font-mono text-[#999999]">
+                <div className="flex items-start gap-2">
+                  <span className="text-[#FF6B2C] font-bold">✓</span>
+                  <span><strong>Phase Alignment:</strong> Downbeats synced to 32-beat phrase lock</span>
+                </div>
+                <div className="flex items-start gap-2">
+                  <span className="text-[#FF6B2C] font-bold">✓</span>
+                  <span><strong>EQ Bass Swap:</strong> Low-cut Deck A, unleash Deck B sub-frequencies</span>
+                </div>
+                <div className="flex items-start gap-2">
+                  <span className="text-[#FF6B2C] font-bold">✓</span>
+                  <span><strong>Equal-Power Crossfade:</strong> Mathematical $\cos^2(\theta) + \sin^2(\theta) = 1.0$</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Stage 3: Song B */}
+            <div className="lg:col-span-4 p-5 rounded-xl bg-[#141414] border border-[#222222] space-y-4">
+              <div className="flex items-center justify-between text-xs font-mono">
+                <span className="text-emerald-400 font-bold">STAGE 02 • DECK B</span>
+                <span className="text-neutral-400">124 BPM • 9A Key</span>
+              </div>
+              <h3 className="text-lg font-bold text-white font-display">User Track B</h3>
+              <div className="space-y-1.5 font-mono text-xs">
+                <div className="p-2 rounded bg-[#1c1c1c] text-[#FF6B2C] flex items-center justify-between">
+                  <span>01. Instant Drop Hook</span>
+                  <span className="text-[10px] text-neutral-500">0:16 - 0:48</span>
+                </div>
+                <div className="p-2 rounded bg-[#171717] text-[#999999] flex items-center justify-between">
+                  <span>02. Arp Breakdown</span>
+                  <span className="text-[10px] text-neutral-500">0:48 - 1:20</span>
+                </div>
+                <div className="p-2 rounded bg-[#1c1c1c] text-[#FF6B2C] flex items-center justify-between">
+                  <span>03. Extended Climax</span>
+                  <span className="text-[10px] text-neutral-500">1:20 - 2:05</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="pt-4 border-t border-[#1c1c1c] flex flex-wrap items-center justify-between gap-4 text-xs font-mono text-[#666666]">
+            <span>STRICT ORDER PRESERVATION GUARANTEED</span>
+            <span className="text-[#FF6B2C]">CONTINUOUS REPEAT ACROSS YOUR QUEUE</span>
+          </div>
+        </div>
+      </section>
+
+      {/* 3. CURATED STUDIO PRESETS: Atelier Inspired Track Sessions */}
+      <section className="py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
+          <div>
+            <span className="text-xs font-mono text-[#FF6B2C] uppercase tracking-widest block font-bold">
+              READY TO PLAY
+            </span>
+            <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight uppercase font-display mt-1">
+              Curated Sound Sessions
+            </h2>
+          </div>
+          <Link
+            href="/discover"
+            className="text-xs font-mono text-[#999999] hover:text-white flex items-center gap-1.5"
+          >
+            <span>BROWSE COMPLETE MUSIC LIBRARY</span>
+            <ArrowRight className="h-3.5 w-3.5 text-[#FF6B2C]" />
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {curatedSessions.map((session, idx) => (
+            <div
+              key={idx}
+              className="rounded-2xl bg-[#111111] border border-[#1c1c1c] hover:border-[#FF6B2C]/50 transition-all flex flex-col justify-between overflow-hidden group"
+            >
+              <div>
+                <div className="relative h-48 w-full overflow-hidden bg-black">
                   <img
                     src={session.cover}
                     alt={session.title}
-                    className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-700"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#171717] via-transparent to-transparent" />
-                  <div className="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-black/70 backdrop-blur-md text-[11px] font-mono text-[#FF6B2C] font-semibold border border-white/10">
-                    {session.bpmRange}
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#111111] via-black/20 to-transparent" />
+                  <div className="absolute top-3 right-3 px-2 py-0.5 rounded bg-black/80 backdrop-blur-md text-[10px] font-mono text-[#FF6B2C] border border-white/10">
+                    {session.tempo}
                   </div>
                 </div>
 
-                <div className="p-6 flex-1 flex flex-col justify-between">
+                <div className="p-6 space-y-4">
                   <div>
-                    <span className="text-xs font-medium text-neutral-400">{session.genre}</span>
-                    <h3 className="text-xl font-bold text-white mt-1 group-hover:text-[#FF6B2C] transition-colors">
+                    <span className="text-xs font-mono text-[#999999]">{session.sub}</span>
+                    <h3 className="text-xl font-bold text-white font-display mt-0.5 group-hover:text-[#FF6B2C] transition-colors">
                       {session.title}
                     </h3>
-                    <div className="mt-3 flex items-center gap-4 text-xs font-mono text-neutral-400">
-                      <span>{session.tracksCount} tracks</span>
-                      <span>•</span>
-                      <span className="text-emerald-400 font-semibold">{session.energy}</span>
-                    </div>
+                    <p className="text-xs text-[#666666] font-mono mt-1">{session.runtime}</p>
                   </div>
 
-                  <div className="mt-6 pt-4 border-t border-[#262626]">
-                    <Link
-                      href="/player"
-                      className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-[#222222] hover:bg-[#FF6B2C] text-white text-xs font-bold transition-colors"
-                    >
-                      <Play className="h-3.5 w-3.5 fill-white" />
-                      <span>Play This Mix</span>
-                    </Link>
+                  {/* Track List Preview */}
+                  <div className="space-y-1.5 text-xs font-mono text-neutral-400 border-t border-[#1a1a1a] pt-3">
+                    {session.tracklist.map((track, i) => (
+                      <div key={i} className="flex items-center gap-2 truncate">
+                        <span className="text-[#FF6B2C] text-[10px]">0{i + 1}</span>
+                        <span className="truncate">{track}</span>
+                      </div>
+                    ))}
                   </div>
                 </div>
               </div>
-            ))}
-          </div>
+
+              <div className="p-6 pt-0">
+                <Link
+                  href="/player"
+                  onClick={() => startDJMix()}
+                  className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-[#171717] hover:bg-[#FF6B2C] text-white text-xs font-bold font-mono transition-colors group-hover:shadow-[0_0_20px_-3px_rgba(255,107,44,0.4)]"
+                >
+                  <Play className="h-3.5 w-3.5 fill-white" />
+                  <span>PLAY THIS SESSION</span>
+                </Link>
+              </div>
+            </div>
+          ))}
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="border-t border-[#222222] bg-[#090909] py-12 px-4 sm:px-6 lg:px-8 text-neutral-500 text-xs">
+      {/* 4. FOOTER: Hardware Serial & Broadcast Spec */}
+      <footer className="border-t border-[#1c1c1c] bg-[#070707] py-12 px-4 sm:px-6 lg:px-8 text-[#666666] text-xs font-mono">
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
           <div className="flex items-center gap-3">
-            <Disc3 className="h-5 w-5 text-[#FF6B2C]" />
-            <span className="font-bold text-white tracking-wider">PARTYMODE</span>
-            <span>— AI Continuous Automatic DJ Platform</span>
+            <div className="h-7 w-7 rounded-lg bg-[#141414] border border-[#222222] flex items-center justify-center text-[#FF6B2C]">
+              <Disc3 className="h-4 w-4" />
+            </div>
+            <span className="font-bold text-white tracking-wider font-display">PARTYMODE</span>
+            <span>— The Intelligent Automatic DJ Platform</span>
           </div>
 
-          <div className="flex items-center gap-6">
-            <span className="flex items-center gap-1.5 text-neutral-400">
-              <ShieldCheck className="h-4 w-4 text-emerald-400" />
-              Licensed B2B / Royalty-Free Catalogue Verified
-            </span>
+          <div className="flex items-center gap-6 text-[11px]">
+            <span>100% USER CURATED</span>
             <span>•</span>
-            <span>Phase 1 Architecture Active</span>
+            <span>EQUAL-POWER DSP</span>
+            <span>•</span>
+            <span className="text-[#FF6B2C]">MANUAL CATALOGUE READY</span>
           </div>
         </div>
       </footer>
     </div>
   );
 }
-

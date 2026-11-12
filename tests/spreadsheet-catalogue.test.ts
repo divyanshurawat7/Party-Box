@@ -88,3 +88,4 @@ describe('PARTYMODE Excel / CSV 22-Column Catalogue Suite', () => {
     expect(hook?.isVerifiedHook).toBe(true);
   });
 });
+

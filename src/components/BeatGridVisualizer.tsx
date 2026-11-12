@@ -16,15 +16,16 @@ export const BeatGridVisualizer: React.FC<BeatGridProps> = ({
   phaseAligned = true,
 }) => {
   return (
-    <div className="flex flex-col gap-1.5 w-full bg-[#141414] rounded-lg p-2.5 border border-[#222222]">
-      <div className="flex items-center justify-between text-[11px] font-mono text-[#9CA3AF]">
-        <span className="flex items-center gap-1.5">
-          <span className={`h-2 w-2 rounded-full ${isPlaying ? 'bg-[#FF6B2C] animate-ping' : 'bg-neutral-600'}`} />
-          PHRASE GRID (4/4)
+    <div className="flex flex-col gap-2 w-full bg-[#111111] rounded-xl p-3 border border-[#1c1c1c]">
+      <div className="flex items-center justify-between text-[11px] font-mono">
+        <span className="flex items-center gap-1.5 text-[#999999]">
+          <span className={`h-2 w-2 rounded-full ${isPlaying ? 'bg-[#FF6B2C] animate-ping' : 'bg-[#333333]'}`} />
+          <span>PHRASE GRID (4/4)</span>
         </span>
-        <span className="text-[#FF6B2C] font-semibold">{bpm} BPM</span>
+        <span className="text-[#FF6B2C] font-bold">{bpm.toFixed(1)} BPM</span>
       </div>
 
+      {/* 4 Beat Triggers */}
       <div className="grid grid-cols-4 gap-1.5">
         {[1, 2, 3, 4].map((beat) => {
           const isActive = isPlaying && activeBeat === beat;
@@ -33,8 +34,8 @@ export const BeatGridVisualizer: React.FC<BeatGridProps> = ({
               key={beat}
               className={`h-7 rounded flex items-center justify-center text-xs font-mono font-bold transition-all ${
                 isActive
-                  ? 'bg-[#FF6B2C] text-white shadow-[0_0_12px_rgba(255,107,44,0.6)] scale-102'
-                  : 'bg-[#1c1c1c] text-[#71717A] border border-[#262626]'
+                  ? 'bg-[#FF6B2C] text-black shadow-[0_0_12px_rgba(255,107,44,0.7)] scale-[1.02]'
+                  : 'bg-[#171717] text-[#666666] border border-[#222222]'
               }`}
             >
               <span>{beat}</span>
@@ -43,11 +44,12 @@ export const BeatGridVisualizer: React.FC<BeatGridProps> = ({
         })}
       </div>
 
-      <div className="flex items-center justify-between text-[10px] text-neutral-500 font-mono pt-0.5">
-        <span>Bar 1 of 8</span>
-        <span>{phaseAligned ? '✓ PHRASE LOCKED' : 'SYNCING...'}</span>
+      <div className="flex items-center justify-between text-[10px] text-[#666666] font-mono pt-0.5">
+        <span>BAR 1 OF 8 (32-BEAT PHRASE)</span>
+        <span className={phaseAligned ? 'text-emerald-400 font-semibold' : 'text-amber-400'}>
+          {phaseAligned ? '✓ PHRASE LOCKED' : 'SYNCING...'}
+        </span>
       </div>
     </div>
   );
 };
-

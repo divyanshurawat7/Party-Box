@@ -134,3 +134,4 @@ describe('PARTYMODE Admin Catalogue Management Suite', () => {
     expect(isEligibleForDJMix).toBe(false);
   });
 });
+
