@@ -409,3 +409,4 @@ export class DemoMusicProvider {
     return ['All', 'Hypnotic & Driving', 'Euphoric & Deep', 'Vibrant & Bouncy', 'Futuristic & Intense', 'Sensual & Energetic', 'Warm & Uplifting', 'High Adrenaline'];
   }
 }
+

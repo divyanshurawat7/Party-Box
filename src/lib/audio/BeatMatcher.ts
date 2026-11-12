@@ -54,3 +54,4 @@ export class BeatMatcher {
     return { beatNumber, barProgress };
   }
 }
+

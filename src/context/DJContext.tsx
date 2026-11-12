@@ -6,8 +6,15 @@ import { DeckState, TransitionState, DeckId } from '@/lib/audio/types';
 import { AudioEngine } from '@/lib/audio/AudioEngine';
 import { MixPlanner } from '@/lib/ai/MixPlanner';
 import { DEMO_SONGS } from '@/lib/music/DemoMusicProvider';
+import { SpotifyMetadataProvider, SpotifyUserSession } from '@/lib/music/SpotifyMetadataProvider';
 
 interface DJContextType {
+  // Catalogue state
+  catalogue: Song[];
+  addSongToCatalogue: (song: Song) => void;
+  bulkImportCatalogue: (songs: Song[]) => void;
+  updateCatalogueSong: (songId: string, partial: Partial<Song>) => void;
+
   // Queue state
   queue: Song[];
   addToQueue: (song: Song) => void;
@@ -21,6 +28,12 @@ interface DJContextType {
   config: MixConfiguration;
   setConfig: React.Dispatch<React.SetStateAction<MixConfiguration>>;
   updateConfig: (partial: Partial<MixConfiguration>) => void;
+
+  // Spotify metadata connection
+  spotifySession: SpotifyUserSession;
+  connectSpotify: () => void;
+  disconnectSpotify: () => void;
+  importSpotifyPlaylistToQueue: (playlistId: string) => Promise<{ importedCount: number; matchedCount: number }>;
 
   // DJ Mix Session & Playback
   currentPlan: DJMixPlan | null;
@@ -53,6 +66,9 @@ const DEFAULT_CONFIG: MixConfiguration = {
 const DJContext = createContext<DJContextType | undefined>(undefined);
 
 export const DJProvider = ({ children }: { children: ReactNode }) => {
+  // Master catalogue
+  const [catalogue, setCatalogue] = useState<Song[]>(DEMO_SONGS);
+
   // Initial 5 user-selected tracks pre-queued for seamless first-play demo
   const [queue, setQueue] = useState<Song[]>([
     DEMO_SONGS[0], // Neon Nights Anthem (126 BPM, 8A)
@@ -70,6 +86,8 @@ export const DJProvider = ({ children }: { children: ReactNode }) => {
   const [crossfader, setCrossfader] = useState<number>(0.0);
   const [masterVolume, setMasterVol] = useState<number>(0.9);
 
+  const [spotifySession, setSpotifySession] = useState<SpotifyUserSession>({ isConnected: false });
+
   const [transitionState, setTransitionState] = useState<TransitionState>({
     status: 'IDLE',
     progress: 0,
@@ -81,9 +99,41 @@ export const DJProvider = ({ children }: { children: ReactNode }) => {
     phraseAligned: false,
   });
 
+  // Load Spotify session on mount
+  useEffect(() => {
+    setSpotifySession(SpotifyMetadataProvider.getSession());
+  }, []);
+
+  // Catalogue actions
+  const addSongToCatalogue = useCallback((song: Song) => {
+    setCatalogue((prev) => {
+      if (prev.some((s) => s.id === song.id)) {
+        return prev.map((s) => (s.id === song.id ? song : s));
+      }
+      return [song, ...prev];
+    });
+  }, []);
+
+  const bulkImportCatalogue = useCallback((songs: Song[]) => {
+    setCatalogue((prev) => {
+      const existingIds = new Set(prev.map((s) => s.id));
+      const fresh = songs.filter((s) => !existingIds.has(s.id));
+      return [...fresh, ...prev];
+    });
+  }, []);
+
+  const updateCatalogueSong = useCallback((songId: string, partial: Partial<Song>) => {
+    setCatalogue((prev) =>
+      prev.map((s) => (s.id === songId ? { ...s, ...partial } : s))
+    );
+    // Also sync queue if this song is queued
+    setQueue((prev) =>
+      prev.map((s) => (s.id === songId ? { ...s, ...partial } : s))
+    );
+  }, []);
+
   // Calculate total queue duration
   const totalQueueDuration = queue.reduce((acc, song) => {
-    // If hook-verse-hook, average duration per song is ~60-80s
     if (config.structure === 'hook-focused') return acc + 30;
     if (config.structure === 'longer-sections') return acc + 120;
     return acc + 75; // Hook -> Verse -> Hook
@@ -119,6 +169,37 @@ export const DJProvider = ({ children }: { children: ReactNode }) => {
   const updateConfig = useCallback((partial: Partial<MixConfiguration>) => {
     setConfig((prev) => ({ ...prev, ...partial }));
   }, []);
+
+  // Spotify integration
+  const connectSpotify = useCallback(() => {
+    const session = SpotifyMetadataProvider.connectAccount();
+    setSpotifySession(session);
+  }, []);
+
+  const disconnectSpotify = useCallback(() => {
+    const session = SpotifyMetadataProvider.disconnectAccount();
+    setSpotifySession(session);
+  }, []);
+
+  const importSpotifyPlaylistToQueue = useCallback(
+    async (playlistId: string) => {
+      const importedTracks = await SpotifyMetadataProvider.importPlaylistTracks(playlistId, catalogue);
+      let matchedCount = 0;
+
+      importedTracks.forEach((t) => {
+        if (t.matchedCatalogueSong) {
+          addToQueue(t.matchedCatalogueSong);
+          matchedCount++;
+        }
+      });
+
+      return {
+        importedCount: importedTracks.length,
+        matchedCount,
+      };
+    },
+    [catalogue, addToQueue]
+  );
 
   // Audio Engine Lifecycle & Listeners
   useEffect(() => {
@@ -199,6 +280,10 @@ export const DJProvider = ({ children }: { children: ReactNode }) => {
   return (
     <DJContext.Provider
       value={{
+        catalogue,
+        addSongToCatalogue,
+        bulkImportCatalogue,
+        updateCatalogueSong,
         queue,
         addToQueue,
         removeFromQueue,
@@ -209,6 +294,10 @@ export const DJProvider = ({ children }: { children: ReactNode }) => {
         config,
         setConfig,
         updateConfig,
+        spotifySession,
+        connectSpotify,
+        disconnectSpotify,
+        importSpotifyPlaylistToQueue,
         currentPlan,
         isPlaying,
         deckA,

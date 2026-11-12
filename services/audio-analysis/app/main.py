@@ -22,3 +22,4 @@ def analyze_song(song_id: str, file_path: str = ""):
         return response
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+

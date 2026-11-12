@@ -272,3 +272,4 @@ export class AudioEngine {
     this.updateLoopId = requestAnimationFrame(update);
   }
 }
+

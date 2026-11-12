@@ -50,3 +50,4 @@ export const BeatGridVisualizer: React.FC<BeatGridProps> = ({
     </div>
   );
 };
+

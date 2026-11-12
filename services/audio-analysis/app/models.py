@@ -26,3 +26,4 @@ class AnalysisResponse(BaseModel):
     beat_grid: BeatGridModel
     spectral_centroid: float
     analysis_engine: str = "Librosa DSP Engine v1.0"
+

@@ -12,3 +12,4 @@ class BpmDetector:
         # beat_times = librosa.frames_to_time(beat_frames, sr=sr).tolist()
         # return float(tempo), beat_times
         return 126.0, [i * (60.0 / 126.0) for i in range(128)]
+

@@ -35,3 +35,4 @@ export interface TransitionState {
   beatMatched: boolean;
   phraseAligned: boolean;
 }
+

@@ -26,3 +26,4 @@ class KeyDetector:
         detected_key = "A minor"
         camelot = CAMELOT_MAP.get(detected_key, "8A")
         return detected_key, camelot
+

@@ -2,25 +2,54 @@
 
 import React, { useState, useMemo } from 'react';
 import Link from 'next/link';
-import { Search, Filter, Plus, Check, Disc3, Sparkles, Volume2, ArrowRight, Music2, Clock } from 'lucide-react';
+import {
+  Search,
+  Filter,
+  Plus,
+  Check,
+  Disc3,
+  Sparkles,
+  ArrowRight,
+  Music2,
+  Clock,
+  FileSpreadsheet,
+  Globe2,
+  Languages,
+} from 'lucide-react';
 import { useDJ } from '@/context/DJContext';
-import { DEMO_SONGS, DemoMusicProvider } from '@/lib/music/DemoMusicProvider';
 import { Song } from '@/lib/types/music';
+import { MusicSourcesModal } from '@/components/MusicSourcesModal';
+import { CatalogueImportModal } from '@/components/CatalogueImportModal';
 
 export default function DiscoverPage() {
-  const { queue, addToQueue, removeFromQueue, isInQueue } = useDJ();
+  const { catalogue, queue, addToQueue, removeFromQueue, isInQueue } = useDJ();
 
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedGenre, setSelectedGenre] = useState('All');
+  const [selectedLanguage, setSelectedLanguage] = useState('All');
   const [selectedMood, setSelectedMood] = useState('All');
   const [bpmRange, setBpmRange] = useState<number>(140);
-  const [previewingSongId, setPreviewingSongId] = useState<string | null>(null);
 
-  const genres = useMemo(() => DemoMusicProvider.getGenres(), []);
-  const moods = useMemo(() => DemoMusicProvider.getMoods(), []);
+  const [isSourcesModalOpen, setIsSourcesModalOpen] = useState(false);
+  const [isImportModalOpen, setIsImportModalOpen] = useState(false);
+
+  // Extract unique filter options from active catalogue
+  const genres = useMemo(() => {
+    const set = new Set<string>(['All']);
+    catalogue.forEach((s) => set.add(s.genre));
+    return Array.from(set);
+  }, [catalogue]);
+
+  const languages = useMemo(() => {
+    const set = new Set<string>(['All']);
+    catalogue.forEach((s) => {
+      if (s.language) set.add(s.language);
+    });
+    return Array.from(set);
+  }, [catalogue]);
 
   const filteredSongs = useMemo(() => {
-    return DEMO_SONGS.filter((song) => {
+    return catalogue.filter((song) => {
       const matchQuery =
         !searchQuery ||
         song.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -29,16 +58,16 @@ export default function DiscoverPage() {
         song.album.toLowerCase().includes(searchQuery.toLowerCase());
 
       const matchGenre = selectedGenre === 'All' || song.genre === selectedGenre;
-      const matchMood = selectedMood === 'All' || song.mood === selectedMood;
+      const matchLang = selectedLanguage === 'All' || song.language === selectedLanguage;
       const matchBpm = song.bpm <= bpmRange;
 
-      return matchQuery && matchGenre && matchMood && matchBpm;
+      return matchQuery && matchGenre && matchLang && matchBpm;
     });
-  }, [searchQuery, selectedGenre, selectedMood, bpmRange]);
+  }, [catalogue, searchQuery, selectedGenre, selectedLanguage, bpmRange]);
 
   const formatDuration = (sec: number) => {
     const mins = Math.floor(sec / 60);
-    const remainder = sec % 60;
+    const remainder = Math.floor(sec % 60);
     return `${mins}:${remainder < 10 ? '0' : ''}${remainder}`;
   };
 
@@ -49,30 +78,43 @@ export default function DiscoverPage() {
         <div>
           <div className="inline-flex items-center gap-1.5 text-xs font-mono text-[#FF6B2C] mb-2 uppercase tracking-wider">
             <Music2 className="h-4 w-4" />
-            <span>Step 1 • Catalogue Discovery</span>
+            <span>Priority 3 • Custom Licensed Catalogue</span>
           </div>
           <h1 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight uppercase">
-            Licensed Music Catalogue
+            Music Catalogue Discovery
           </h1>
           <p className="mt-1 text-sm text-neutral-400">
-            Browse and select verified tracks with pre-mapped hooks, BPM, and Camelot keys.
+            Browse and select verified tracks with pre-mapped hooks, BPM, and Camelot keys. You select every single track.
           </p>
         </div>
 
-        {/* View Queue Banner */}
-        <Link
-          href="/queue"
-          className="flex items-center gap-3 px-5 py-3 rounded-xl bg-[#171717] border border-[#2e2e2e] hover:border-[#FF6B2C] transition-all group"
-        >
-          <div className="flex items-center gap-2">
-            <Disc3 className="h-5 w-5 text-[#FF6B2C]" />
-            <span className="text-sm font-bold text-white">Your Queue:</span>
-            <span className="px-2 py-0.5 rounded-full bg-[#FF6B2C] text-xs font-bold text-white">
-              {queue.length} Tracks
-            </span>
-          </div>
-          <ArrowRight className="h-4 w-4 text-neutral-400 group-hover:text-white group-hover:translate-x-1 transition-all" />
-        </Link>
+        {/* Action Controls & Queue Shortcut */}
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            onClick={() => setIsSourcesModalOpen(true)}
+            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#171717] border border-[#2e2e2e] hover:border-[#1DB954] text-xs font-semibold text-neutral-200 hover:text-white transition-all"
+          >
+            <Globe2 className="h-4 w-4 text-[#1DB954]" />
+            <span>Sources (Spotify & YouTube)</span>
+          </button>
+
+          <button
+            onClick={() => setIsImportModalOpen(true)}
+            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#171717] border border-[#2e2e2e] hover:border-[#FF6B2C] text-xs font-semibold text-neutral-200 hover:text-white transition-all"
+          >
+            <FileSpreadsheet className="h-4 w-4 text-[#FF6B2C]" />
+            <span>Excel Import / Export</span>
+          </button>
+
+          <Link
+            href="/queue"
+            className="flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-[#FF6B2C] hover:bg-[#ff7d45] text-white text-xs font-bold transition-all shadow-[0_0_20px_-4px_rgba(255,107,44,0.4)]"
+          >
+            <Disc3 className="h-4 w-4" />
+            <span>View Queue ({queue.length})</span>
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
       </div>
 
       {/* Search & Filter Bar */}
@@ -83,11 +125,27 @@ export default function DiscoverPage() {
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-neutral-500" />
             <input
               type="text"
-              placeholder="Search by song title, artist, genre or mood..."
+              placeholder="Search by title, artist, genre, language..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full rounded-xl bg-[#141414] border border-[#262626] pl-10 pr-4 py-3 text-sm text-white placeholder-neutral-500 focus:outline-none focus:border-[#FF6B2C] transition-colors"
             />
+          </div>
+
+          {/* Language Filter */}
+          <div className="flex items-center gap-2 px-3 py-2.5 rounded-xl bg-[#141414] border border-[#262626]">
+            <Languages className="h-4 w-4 text-[#FF6B2C] shrink-0" />
+            <select
+              value={selectedLanguage}
+              onChange={(e) => setSelectedLanguage(e.target.value)}
+              className="bg-transparent text-xs text-white focus:outline-none cursor-pointer"
+            >
+              {languages.map((l) => (
+                <option key={l} value={l} className="bg-[#141414] text-white">
+                  Language: {l}
+                </option>
+              ))}
+            </select>
           </div>
 
           {/* Max BPM Slider */}
@@ -101,7 +159,7 @@ export default function DiscoverPage() {
               max={135}
               value={bpmRange}
               onChange={(e) => setBpmRange(Number(e.target.value))}
-              className="w-28 accent-[#FF6B2C] cursor-pointer"
+              className="w-24 accent-[#FF6B2C] cursor-pointer"
             />
           </div>
         </div>
@@ -158,6 +216,11 @@ export default function DiscoverPage() {
                     <span className="px-2 py-0.5 rounded-md bg-black/70 backdrop-blur-md text-[10px] font-mono text-white font-semibold border border-white/10">
                       {song.bpm} BPM
                     </span>
+                    {song.language && (
+                      <span className="px-2 py-0.5 rounded-md bg-black/70 backdrop-blur-md text-[10px] font-mono text-neutral-300 border border-white/10">
+                        {song.language}
+                      </span>
+                    )}
                   </div>
 
                   {/* Duration */}
@@ -171,7 +234,7 @@ export default function DiscoverPage() {
                     <div className="absolute bottom-2 left-3 right-3 flex items-center justify-between px-2.5 py-1 rounded-md bg-black/60 backdrop-blur-md text-[10px] font-mono border border-white/10 text-neutral-300">
                       <span className="flex items-center gap-1.5 text-[#FF6B2C]">
                         <Sparkles className="h-3 w-3" />
-                        Hook Section: {hookSection.startTime}s - {hookSection.endTime}s
+                        Hook: {hookSection.startTime}s - {hookSection.endTime}s
                       </span>
                       <span className="text-emerald-400 font-semibold">VERIFIED</span>
                     </div>
@@ -240,6 +303,16 @@ export default function DiscoverPage() {
           );
         })}
       </div>
+
+      {/* Global Modals */}
+      <MusicSourcesModal
+        isOpen={isSourcesModalOpen}
+        onClose={() => setIsSourcesModalOpen(false)}
+      />
+      <CatalogueImportModal
+        isOpen={isImportModalOpen}
+        onClose={() => setIsImportModalOpen(false)}
+      />
     </div>
   );
 }

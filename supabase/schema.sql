@@ -162,3 +162,4 @@ CREATE POLICY "Users can update own profile" ON profiles FOR UPDATE USING (auth.
 
 CREATE POLICY "Users can view own playlists" ON playlists FOR SELECT USING (auth.uid() = user_id OR is_public = true);
 CREATE POLICY "Users can modify own playlists" ON playlists FOR ALL USING (auth.uid() = user_id);
+

@@ -62,3 +62,4 @@ export class LicensedCatalogProvider implements IMusicProvider {
     };
   }
 }
+
