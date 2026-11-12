@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import {
   Disc3,
@@ -14,7 +14,7 @@ import {
   Zap,
   Sliders,
   CheckCircle2,
-  AlertCircle,
+  GripVertical,
 } from 'lucide-react';
 import { useDJ } from '@/context/DJContext';
 
@@ -30,10 +30,27 @@ export default function QueuePage() {
     startDJMix,
   } = useDJ();
 
+  const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
+
   const formatDuration = (sec: number) => {
     const mins = Math.floor(sec / 60);
     const remainder = Math.round(sec % 60);
     return `${mins}m ${remainder < 10 ? '0' : ''}${remainder}s`;
+  };
+
+  const handleDragStart = (index: number) => {
+    setDraggedIndex(index);
+  };
+
+  const handleDragOver = (e: React.DragEvent) => {
+    e.preventDefault();
+  };
+
+  const handleDrop = (index: number) => {
+    if (draggedIndex !== null && draggedIndex !== index) {
+      moveQueueItem(draggedIndex, index);
+      setDraggedIndex(null);
+    }
   };
 
   return (
@@ -65,7 +82,11 @@ export default function QueuePage() {
 
           {queue.length > 0 && (
             <button
-              onClick={clearQueue}
+              onClick={() => {
+                if (window.confirm('Clear your entire queue?')) {
+                  clearQueue();
+                }
+              }}
               className="flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-[#171717] border border-[#2e2e2e] text-xs text-neutral-400 hover:text-red-400 hover:border-red-900/50 transition-all"
             >
               <Trash2 className="h-3.5 w-3.5" />
@@ -115,7 +136,7 @@ export default function QueuePage() {
           <div>
             <h4 className="text-sm font-bold text-white">Source of Truth: User Queue Preserved</h4>
             <p className="text-xs text-neutral-400 mt-0.5">
-              By default, songs will transition in the exact numerical sequence shown below. No tracks will be replaced.
+              By default, songs transition in the exact numerical sequence below. Reorder tracks using the handles or arrow buttons.
             </p>
           </div>
         </div>
@@ -142,14 +163,14 @@ export default function QueuePage() {
           </div>
           <h3 className="text-lg font-bold text-white">Your queue is currently empty</h3>
           <p className="text-sm text-neutral-400 max-w-sm mx-auto">
-            Select at least 3-5 songs from the licensed catalogue to start generating your hybrid hook DJ mix.
+            Select at least 3-5 songs from the music library to start generating your continuous hybrid DJ mix.
           </p>
           <Link
             href="/discover"
             className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#FF6B2C] text-white font-bold text-sm shadow-[0_0_20px_-3px_rgba(255,107,44,0.4)] hover:bg-[#ff7d45] transition-all"
           >
             <Plus className="h-4 w-4" />
-            <span>Select Songs from Catalogue</span>
+            <span>Select Songs from Library</span>
           </Link>
         </div>
       ) : (
@@ -162,10 +183,21 @@ export default function QueuePage() {
             return (
               <div
                 key={song.id}
-                className="rounded-xl bg-[#171717] border border-[#262626] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:border-[#FF6B2C]/40 transition-colors group"
+                draggable
+                onDragStart={() => handleDragStart(index)}
+                onDragOver={handleDragOver}
+                onDrop={() => handleDrop(index)}
+                className={`rounded-xl bg-[#171717] border border-[#262626] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:border-[#FF6B2C]/40 transition-all group cursor-move ${
+                  draggedIndex === index ? 'opacity-40 border-dashed border-[#FF6B2C]' : ''
+                }`}
               >
-                {/* Left: Index & Artwork & Details */}
-                <div className="flex items-center gap-4">
+                {/* Left: Drag Handle & Index & Artwork & Details */}
+                <div className="flex items-center gap-3 sm:gap-4">
+                  {/* Grip Handle */}
+                  <div className="text-neutral-600 group-hover:text-neutral-400">
+                    <GripVertical className="h-5 w-5" />
+                  </div>
+
                   {/* Order Index */}
                   <div className="h-8 w-8 rounded-lg bg-[#222222] flex items-center justify-center text-xs font-mono font-bold text-[#FF6B2C]">
                     #{index + 1}
@@ -265,4 +297,3 @@ export default function QueuePage() {
     </div>
   );
 }
-

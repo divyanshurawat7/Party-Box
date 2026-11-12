@@ -11,13 +11,3 @@ export interface IMusicProvider {
     termsNotes: string;
   }>;
 }
-
-export interface SpotifyMetadataTrack {
-  id: string;
-  title: string;
-  artist: string;
-  album: string;
-  isrc?: string;
-  durationMs: number;
-}
-

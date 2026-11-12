@@ -245,3 +245,4 @@ export const CatalogueImportModal: React.FC<CatalogueImportModalProps> = ({ isOp
     </div>
   );
 };
+

@@ -3,17 +3,17 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Disc3, Radio, Sliders, Music, Sparkles, Play, Pause, FileSpreadsheet, Globe2 } from 'lucide-react';
+import { Disc3, Radio, Sliders, Music, Sparkles, Play, Pause, FileSpreadsheet, User, ShieldCheck } from 'lucide-react';
 import { useDJ } from '@/context/DJContext';
-import { MusicSourcesModal } from './MusicSourcesModal';
 import { CatalogueImportModal } from './CatalogueImportModal';
+import { AuthModal } from './AuthModal';
 
 export const Navbar = () => {
   const pathname = usePathname();
-  const { queue, isPlaying, togglePlay, transitionState } = useDJ();
+  const { queue, isPlaying, togglePlay, transitionState, currentUser, isAdmin } = useDJ();
 
-  const [isSourcesModalOpen, setIsSourcesModalOpen] = useState(false);
   const [isImportModalOpen, setIsImportModalOpen] = useState(false);
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
 
   const navLinks = [
     { href: '/', label: 'Home', icon: Radio },
@@ -26,7 +26,7 @@ export const Navbar = () => {
     },
     { href: '/configure', label: 'Mix Settings', icon: Sliders },
     { href: '/player', label: 'AI DJ Deck', icon: Sparkles, highlight: true },
-    { href: '/admin', label: 'Catalogue & Stems', icon: Sliders },
+    { href: '/admin', label: 'Catalogue Studio', icon: Sliders },
   ];
 
   return (
@@ -49,7 +49,7 @@ export const Navbar = () => {
               <div className="flex items-center gap-1.5 -mt-1">
                 <span className="h-1.5 w-1.5 rounded-full bg-[#FF6B2C] animate-pulse" />
                 <span className="text-[10px] uppercase font-bold tracking-widest text-[#9CA3AF]">
-                  AI DJ Engine
+                  Automatic AI DJ
                 </span>
               </div>
             </div>
@@ -87,24 +87,30 @@ export const Navbar = () => {
 
           {/* Right Action Controls */}
           <div className="flex items-center gap-2.5">
-            {/* Music Sources Modal Button */}
-            <button
-              onClick={() => setIsSourcesModalOpen(true)}
-              title="Music Sources Strategy & APIs"
-              className="hidden lg:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#171717] border border-[#2c2c2c] hover:border-[#1DB954] text-xs font-semibold text-neutral-300 hover:text-white transition-all"
-            >
-              <Globe2 className="h-3.5 w-3.5 text-[#1DB954]" />
-              <span>Music Sources</span>
-            </button>
-
             {/* Excel / CSV Catalogue Import Button */}
             <button
               onClick={() => setIsImportModalOpen(true)}
               title="Excel & CSV Catalogue Import/Export"
-              className="hidden xl:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#171717] border border-[#2c2c2c] hover:border-[#FF6B2C] text-xs font-semibold text-neutral-300 hover:text-white transition-all"
+              className="hidden lg:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#171717] border border-[#2c2c2c] hover:border-[#FF6B2C] text-xs font-semibold text-neutral-300 hover:text-white transition-all"
             >
               <FileSpreadsheet className="h-3.5 w-3.5 text-[#FF6B2C]" />
               <span>Catalogue (.xlsx)</span>
+            </button>
+
+            {/* User Account / Profile Button */}
+            <button
+              onClick={() => setIsAuthModalOpen(true)}
+              className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#171717] border border-[#2c2c2c] hover:border-neutral-500 text-xs font-semibold text-neutral-300 hover:text-white transition-all"
+            >
+              <div className="h-5 w-5 rounded-full bg-neutral-800 flex items-center justify-center text-xs">
+                <User className="h-3.5 w-3.5 text-neutral-400" />
+              </div>
+              <span className="hidden sm:inline">{currentUser?.username || 'Account'}</span>
+              {isAdmin && (
+                <span className="hidden sm:inline-block text-[10px] font-mono px-1.5 py-0.2 rounded bg-[#FF6B2C]/20 text-[#FF6B2C] font-bold">
+                  ADMIN
+                </span>
+              )}
             </button>
 
             {isPlaying && (
@@ -137,13 +143,13 @@ export const Navbar = () => {
       </header>
 
       {/* Global Modals */}
-      <MusicSourcesModal
-        isOpen={isSourcesModalOpen}
-        onClose={() => setIsSourcesModalOpen(false)}
-      />
       <CatalogueImportModal
         isOpen={isImportModalOpen}
         onClose={() => setIsImportModalOpen(false)}
+      />
+      <AuthModal
+        isOpen={isAuthModalOpen}
+        onClose={() => setIsAuthModalOpen(false)}
       />
     </>
   );

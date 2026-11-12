@@ -21,6 +21,7 @@ import {
   Zap,
   Repeat,
   RefreshCw,
+  HelpCircle,
 } from 'lucide-react';
 import { useDJ } from '@/context/DJContext';
 import { WaveformVisualizer } from '@/components/WaveformVisualizer';
@@ -49,9 +50,9 @@ export default function DJPlayerPage() {
   } = useDJ();
 
   const [liked, setLiked] = useState<boolean | null>(null);
-  const [activeDeckTab, setActiveDeckTab] = useState<'both' | 'queue'>('both');
+  const [showAdvanced, setShowAdvanced] = useState(false);
 
-  // Ensure mix is initialized on player mount if queue has items
+  // Initialize mix if queue has items and no plan exists
   useEffect(() => {
     if (!currentPlan && queue.length > 0) {
       startDJMix();
@@ -73,30 +74,34 @@ export default function DJPlayerPage() {
 
   return (
     <div className="min-h-screen py-8 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-6">
-      {/* Top Bar: DJ Status & Session Meta */}
+      {/* Top Bar: DJ Status & Mode Switch */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-[#111111] border border-[#222222] rounded-2xl p-4">
         <div className="flex items-center gap-3">
           <div className="relative flex h-10 w-10 items-center justify-center rounded-xl bg-[#171717] border border-[#262626]">
-            <Disc3 className={`h-6 w-6 text-[#FF6B2C] ${isPlaying ? 'animate-spin' : ''}`} style={{ animationDuration: '3s' }} />
+            <Disc3
+              className={`h-6 w-6 text-[#FF6B2C] ${isPlaying ? 'animate-spin' : ''}`}
+              style={{ animationDuration: '3s' }}
+            />
           </div>
           <div>
             <div className="flex items-center gap-2">
               <span className="text-sm font-bold text-white uppercase tracking-wider">
-                PARTYMODE AI DECK
+                PARTYMODE AI DJ
               </span>
               <span className="px-2 py-0.5 rounded-full bg-[#FF6B2C]/10 text-[#FF6B2C] text-[10px] font-mono font-bold border border-[#FF6B2C]/30">
-                CONTINUOUS MIX
+                AUTOMATIC HYBRID MIX
               </span>
             </div>
             <p className="text-xs text-neutral-400">
-              User Queue: <strong className="text-neutral-200">{queue.length} Tracks Selected</strong> • {config.structure.replace(/-/g, ' → ')}
+              Playing your selected queue ({queue.length} tracks) • {config.structure.replace(/-/g, ' → ')}
             </p>
           </div>
         </div>
 
-        {/* Transition Status Indicator Pill */}
+        {/* Transition Status & Mode Toggle */}
         <div className="flex items-center gap-3">
-          <div className="flex items-center gap-2 px-4 py-2 rounded-xl bg-[#171717] border border-[#2e2e2e]">
+          {/* Transition Status Pill */}
+          <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-[#171717] border border-[#2e2e2e]">
             <span
               className={`h-2.5 w-2.5 rounded-full ${
                 transitionState.status === 'TRANSITIONING'
@@ -109,20 +114,32 @@ export default function DJPlayerPage() {
               }`}
             />
             <div className="text-xs font-mono">
-              <span className="text-neutral-400 text-[10px] block leading-none">STATUS</span>
-              <span className="text-white font-bold tracking-tight">{transitionState.status}</span>
+              <span className="text-neutral-500 text-[9px] block leading-none">STATUS</span>
+              <span className="text-white font-bold tracking-tight text-[11px]">{transitionState.status}</span>
             </div>
           </div>
+
+          {/* Advanced DJ Mode Toggle */}
+          <button
+            onClick={() => setShowAdvanced(!showAdvanced)}
+            className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all border ${
+              showAdvanced
+                ? 'bg-[#FF6B2C]/20 border-[#FF6B2C] text-[#FF6B2C]'
+                : 'bg-[#171717] border-[#2c2c2c] text-neutral-400 hover:text-white'
+            }`}
+          >
+            {showAdvanced ? 'Hide Advanced Controls' : 'Show Advanced EQ & Sliders'}
+          </button>
 
           {/* Quick Manual Transition Trigger */}
           <button
             onClick={() => triggerTransition()}
             disabled={!isPlaying}
-            className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#171717] border border-[#2e2e2e] hover:border-[#FF6B2C] text-xs font-mono text-[#FF6B2C] disabled:opacity-30 disabled:cursor-not-allowed transition-all"
-            title="Force immediate beat-matched transition to next track"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#171717] border border-[#2e2e2e] hover:border-[#FF6B2C] text-xs font-mono text-[#FF6B2C] disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+            title="Force immediate beat-matched transition"
           >
             <RefreshCw className="h-3.5 w-3.5" />
-            <span>FORCE TRANSITION</span>
+            <span className="hidden sm:inline">FORCE TRANSITION</span>
           </button>
         </div>
       </div>
@@ -143,11 +160,13 @@ export default function DJPlayerPage() {
               <span className="px-2.5 py-1 rounded-md bg-[#222222] text-[#FF6B2C] font-mono text-xs font-black">
                 DECK A
               </span>
-              {activeDeckId === 'A' && (
+              {activeDeckId === 'A' ? (
                 <span className="flex items-center gap-1 text-[11px] font-mono text-[#FF6B2C] font-semibold">
                   <span className="h-1.5 w-1.5 rounded-full bg-[#FF6B2C] animate-ping" />
-                  LIVE MASTER
+                  NOW PLAYING
                 </span>
+              ) : (
+                <span className="text-[11px] font-mono text-neutral-400">NEXT TRACK</span>
               )}
             </div>
 
@@ -176,7 +195,6 @@ export default function DJPlayerPage() {
                   alt={deckA?.song?.title || 'Track'}
                   className="h-full w-full object-cover"
                 />
-                {/* Vinyl Grooves Center Hole */}
                 <div className="absolute inset-0 rounded-full border-[10px] border-black/30 pointer-events-none" />
                 <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-5 w-5 rounded-full bg-[#090909] border-2 border-[#FF6B2C]" />
               </div>
@@ -196,90 +214,76 @@ export default function DJPlayerPage() {
               {/* Current Active Section Badge */}
               <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#222222] border border-[#2e2e2e] text-[11px] font-mono text-[#FF6B2C]">
                 <Sparkles className="h-3 w-3" />
-                <span>
-                  {deckA?.activeSection?.label || 'Hook 1 (Main Drop)'}
-                </span>
+                <span>{deckA?.activeSection?.label || 'Hook 1 (Main Drop)'}</span>
               </div>
 
               {/* Playhead Time */}
               <div className="flex items-center justify-center sm:justify-start gap-2 text-xs font-mono text-neutral-400">
-                <span className="text-white font-bold">
-                  {formatSec(deckA?.currentTime || 0)}
-                </span>
+                <span className="text-white font-bold">{formatSec(deckA?.currentTime || 0)}</span>
                 <span>/</span>
                 <span>{formatSec(deckA?.duration || 180)}</span>
               </div>
             </div>
           </div>
 
-          {/* Deck A Live Waveform */}
+          {/* Deck A Waveform */}
           <div className="space-y-2">
             <div className="flex items-center justify-between text-[11px] font-mono text-neutral-500">
               <span>WAVEFORM SPECTRUM</span>
-              <span>CH 1 OUTPUT</span>
+              <span>CH 1</span>
             </div>
             <WaveformVisualizer deckId="A" height={48} barColor="#FF6B2C" />
           </div>
 
-          {/* Deck A 3-Band EQ Controls */}
-          <div className="mt-5 pt-4 border-t border-[#242424] grid grid-cols-3 gap-2 text-center">
-            {/* High */}
-            <div className="space-y-1">
-              <span className="text-[10px] font-mono text-neutral-400">HIGH</span>
-              <input
-                type="range"
-                min={-12}
-                max={12}
-                defaultValue={0}
-                onChange={(e) =>
-                  setDeckEQ('A', Number(e.target.value), deckA?.eq.mid || 0, deckA?.eq.low || 0)
-                }
-                className="w-full accent-[#FF6B2C] cursor-pointer"
-              />
-              <span className="text-[10px] font-mono text-neutral-500">
-                {deckA?.eq.high ? `${deckA.eq.high.toFixed(0)}dB` : '0dB'}
-              </span>
-            </div>
+          {/* Optional Advanced EQ Controls */}
+          {showAdvanced && (
+            <div className="mt-5 pt-4 border-t border-[#242424] grid grid-cols-3 gap-2 text-center animate-in fade-in">
+              <div className="space-y-1">
+                <span className="text-[10px] font-mono text-neutral-400">HIGH</span>
+                <input
+                  type="range"
+                  min={-12}
+                  max={12}
+                  defaultValue={0}
+                  onChange={(e) =>
+                    setDeckEQ('A', Number(e.target.value), deckA?.eq.mid || 0, deckA?.eq.low || 0)
+                  }
+                  className="w-full accent-[#FF6B2C] cursor-pointer"
+                />
+              </div>
 
-            {/* Mid */}
-            <div className="space-y-1">
-              <span className="text-[10px] font-mono text-neutral-400">MID</span>
-              <input
-                type="range"
-                min={-12}
-                max={12}
-                defaultValue={0}
-                onChange={(e) =>
-                  setDeckEQ('A', deckA?.eq.high || 0, Number(e.target.value), deckA?.eq.low || 0)
-                }
-                className="w-full accent-[#FF6B2C] cursor-pointer"
-              />
-              <span className="text-[10px] font-mono text-neutral-500">
-                {deckA?.eq.mid ? `${deckA.eq.mid.toFixed(0)}dB` : '0dB'}
-              </span>
-            </div>
+              <div className="space-y-1">
+                <span className="text-[10px] font-mono text-neutral-400">MID</span>
+                <input
+                  type="range"
+                  min={-12}
+                  max={12}
+                  defaultValue={0}
+                  onChange={(e) =>
+                    setDeckEQ('A', deckA?.eq.high || 0, Number(e.target.value), deckA?.eq.low || 0)
+                  }
+                  className="w-full accent-[#FF6B2C] cursor-pointer"
+                />
+              </div>
 
-            {/* Low */}
-            <div className="space-y-1">
-              <span className="text-[10px] font-mono text-neutral-400">LOW</span>
-              <input
-                type="range"
-                min={-12}
-                max={12}
-                defaultValue={0}
-                onChange={(e) =>
-                  setDeckEQ('A', deckA?.eq.high || 0, deckA?.eq.mid || 0, Number(e.target.value))
-                }
-                className="w-full accent-[#FF6B2C] cursor-pointer"
-              />
-              <span className="text-[10px] font-mono text-neutral-500">
-                {deckA?.eq.low ? `${deckA.eq.low.toFixed(0)}dB` : '0dB'}
-              </span>
+              <div className="space-y-1">
+                <span className="text-[10px] font-mono text-neutral-400">LOW</span>
+                <input
+                  type="range"
+                  min={-12}
+                  max={12}
+                  defaultValue={0}
+                  onChange={(e) =>
+                    setDeckEQ('A', deckA?.eq.high || 0, deckA?.eq.mid || 0, Number(e.target.value))
+                  }
+                  className="w-full accent-[#FF6B2C] cursor-pointer"
+                />
+              </div>
             </div>
-          </div>
+          )}
         </div>
 
-        {/* ================= CENTRAL MIXER & CONTROLS ================= */}
+        {/* ================= CENTRAL MIXER & TRANSPORT ================= */}
         <div className="lg:col-span-2 rounded-2xl bg-[#141414] border border-[#242424] p-5 flex flex-col justify-between space-y-6">
           <div className="text-center border-b border-[#222222] pb-3">
             <span className="text-[10px] uppercase font-mono tracking-widest text-[#FF6B2C] font-bold">
@@ -340,28 +344,30 @@ export default function DJPlayerPage() {
             />
           </div>
 
-          {/* Crossfader Slider */}
-          <div className="space-y-2 pt-2 border-t border-[#222222]">
-            <div className="flex items-center justify-between text-[10px] font-mono font-bold">
-              <span className={activeDeckId === 'A' ? 'text-[#FF6B2C]' : 'text-neutral-500'}>
-                DECK A
-              </span>
-              <span className="text-neutral-500">CROSSFADER</span>
-              <span className={activeDeckId === 'B' ? 'text-[#FF6B2C]' : 'text-neutral-500'}>
-                DECK B
-              </span>
-            </div>
+          {/* Crossfader (Optional Advanced) */}
+          {showAdvanced && (
+            <div className="space-y-2 pt-2 border-t border-[#222222] animate-in fade-in">
+              <div className="flex items-center justify-between text-[10px] font-mono font-bold">
+                <span className={activeDeckId === 'A' ? 'text-[#FF6B2C]' : 'text-neutral-500'}>
+                  DECK A
+                </span>
+                <span className="text-neutral-500">CROSSFADER</span>
+                <span className={activeDeckId === 'B' ? 'text-[#FF6B2C]' : 'text-neutral-500'}>
+                  DECK B
+                </span>
+              </div>
 
-            <input
-              type="range"
-              min={0}
-              max={1}
-              step={0.01}
-              value={crossfader}
-              onChange={(e) => setCrossfaderPosition(Number(e.target.value))}
-              className="w-full accent-[#FF6B2C] cursor-pointer"
-            />
-          </div>
+              <input
+                type="range"
+                min={0}
+                max={1}
+                step={0.01}
+                value={crossfader}
+                onChange={(e) => setCrossfaderPosition(Number(e.target.value))}
+                className="w-full accent-[#FF6B2C] cursor-pointer"
+              />
+            </div>
+          )}
 
           {/* Like / Dislike reactions */}
           <div className="flex items-center justify-center gap-2 pt-2 border-t border-[#222222]">
@@ -372,7 +378,7 @@ export default function DJPlayerPage() {
                   ? 'bg-emerald-950/40 border-emerald-500 text-emerald-400'
                   : 'bg-[#1a1a1a] border-[#262626] text-neutral-400 hover:text-white'
               }`}
-              title="Vibe Match: Love this transition"
+              title="Vibe Match: Great transition"
             >
               <ThumbsUp className="h-3.5 w-3.5" />
             </button>
@@ -404,16 +410,13 @@ export default function DJPlayerPage() {
               <span className="px-2.5 py-1 rounded-md bg-[#222222] text-[#FF6B2C] font-mono text-xs font-black">
                 DECK B
               </span>
-              {activeDeckId === 'B' && (
+              {activeDeckId === 'B' ? (
                 <span className="flex items-center gap-1 text-[11px] font-mono text-[#FF6B2C] font-semibold">
                   <span className="h-1.5 w-1.5 rounded-full bg-[#FF6B2C] animate-ping" />
-                  LIVE MASTER
+                  NOW PLAYING
                 </span>
-              )}
-              {activeDeckId === 'A' && (
-                <span className="text-[11px] font-mono text-neutral-400">
-                  NEXT IN QUEUE
-                </span>
+              ) : (
+                <span className="text-[11px] font-mono text-neutral-400">NEXT TRACK READY</span>
               )}
             </div>
 
@@ -461,87 +464,73 @@ export default function DJPlayerPage() {
               {/* Current Active Section Badge */}
               <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#222222] border border-[#2e2e2e] text-[11px] font-mono text-[#FF6B2C]">
                 <Sparkles className="h-3 w-3" />
-                <span>
-                  {deckB?.activeSection?.label || 'Hook 1 (Cued)'}
-                </span>
+                <span>{deckB?.activeSection?.label || 'Hook 1 (Cued)'}</span>
               </div>
 
               {/* Playhead Time */}
               <div className="flex items-center justify-center sm:justify-start gap-2 text-xs font-mono text-neutral-400">
-                <span className="text-white font-bold">
-                  {formatSec(deckB?.currentTime || 0)}
-                </span>
+                <span className="text-white font-bold">{formatSec(deckB?.currentTime || 0)}</span>
                 <span>/</span>
                 <span>{formatSec(deckB?.duration || 180)}</span>
               </div>
             </div>
           </div>
 
-          {/* Deck B Live Waveform */}
+          {/* Deck B Waveform */}
           <div className="space-y-2">
             <div className="flex items-center justify-between text-[11px] font-mono text-neutral-500">
               <span>WAVEFORM SPECTRUM</span>
-              <span>CH 2 OUTPUT</span>
+              <span>CH 2</span>
             </div>
             <WaveformVisualizer deckId="B" height={48} barColor="#FF6B2C" />
           </div>
 
-          {/* Deck B 3-Band EQ Controls */}
-          <div className="mt-5 pt-4 border-t border-[#242424] grid grid-cols-3 gap-2 text-center">
-            {/* High */}
-            <div className="space-y-1">
-              <span className="text-[10px] font-mono text-neutral-400">HIGH</span>
-              <input
-                type="range"
-                min={-12}
-                max={12}
-                defaultValue={0}
-                onChange={(e) =>
-                  setDeckEQ('B', Number(e.target.value), deckB?.eq.mid || 0, deckB?.eq.low || 0)
-                }
-                className="w-full accent-[#FF6B2C] cursor-pointer"
-              />
-              <span className="text-[10px] font-mono text-neutral-500">
-                {deckB?.eq.high ? `${deckB.eq.high.toFixed(0)}dB` : '0dB'}
-              </span>
-            </div>
+          {/* Optional Advanced EQ Controls */}
+          {showAdvanced && (
+            <div className="mt-5 pt-4 border-t border-[#242424] grid grid-cols-3 gap-2 text-center animate-in fade-in">
+              <div className="space-y-1">
+                <span className="text-[10px] font-mono text-neutral-400">HIGH</span>
+                <input
+                  type="range"
+                  min={-12}
+                  max={12}
+                  defaultValue={0}
+                  onChange={(e) =>
+                    setDeckEQ('B', Number(e.target.value), deckB?.eq.mid || 0, deckB?.eq.low || 0)
+                  }
+                  className="w-full accent-[#FF6B2C] cursor-pointer"
+                />
+              </div>
 
-            {/* Mid */}
-            <div className="space-y-1">
-              <span className="text-[10px] font-mono text-neutral-400">MID</span>
-              <input
-                type="range"
-                min={-12}
-                max={12}
-                defaultValue={0}
-                onChange={(e) =>
-                  setDeckEQ('B', deckB?.eq.high || 0, Number(e.target.value), deckB?.eq.low || 0)
-                }
-                className="w-full accent-[#FF6B2C] cursor-pointer"
-              />
-              <span className="text-[10px] font-mono text-neutral-500">
-                {deckB?.eq.mid ? `${deckB.eq.mid.toFixed(0)}dB` : '0dB'}
-              </span>
-            </div>
+              <div className="space-y-1">
+                <span className="text-[10px] font-mono text-neutral-400">MID</span>
+                <input
+                  type="range"
+                  min={-12}
+                  max={12}
+                  defaultValue={0}
+                  onChange={(e) =>
+                    setDeckEQ('B', deckB?.eq.high || 0, Number(e.target.value), deckB?.eq.low || 0)
+                  }
+                  className="w-full accent-[#FF6B2C] cursor-pointer"
+                />
+              </div>
 
-            {/* Low */}
-            <div className="space-y-1">
-              <span className="text-[10px] font-mono text-neutral-400">LOW</span>
-              <input
-                type="range"
-                min={-12}
-                max={12}
-                defaultValue={0}
-                onChange={(e) =>
-                  setDeckEQ('B', deckB?.eq.high || 0, deckB?.eq.mid || 0, Number(e.target.value))
-                }
-                className="w-full accent-[#FF6B2C] cursor-pointer"
-              />
-              <span className="text-[10px] font-mono text-neutral-500">
-                {deckB?.eq.low ? `${deckB.eq.low.toFixed(0)}dB` : '0dB'}
-              </span>
+              <div className="space-y-1">
+                <span className="text-[10px] font-mono text-neutral-400">LOW</span>
+                <input
+                  type="range"
+                  min={-12}
+                  max={12}
+                  defaultValue={0}
+                  onChange={(e) =>
+                    setDeckEQ('B', deckB?.eq.high || 0, deckB?.eq.mid || 0, Number(e.target.value))
+                  }
+                  className="w-full accent-[#FF6B2C] cursor-pointer"
+                />
+              </div>
             </div>
-          </div>
+          )}
         </div>
       </div>
 
@@ -588,11 +577,10 @@ export default function DJPlayerPage() {
             </div>
           </div>
 
-          {/* DSP Fallback Notice required by section 5 */}
           <div className="mt-4 pt-3 border-t border-[#222222] flex items-center justify-between text-[11px] font-mono text-neutral-500">
             <span className="flex items-center gap-1.5">
               <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
-              DSP Engine: Web Audio Equal-Power Crossfade & Dynamic Gain (Phase 1 Active)
+              Two-Deck Engine Active • Hook-to-Hook DJ Transitions
             </span>
             <Link href="/queue" className="text-[#FF6B2C] hover:underline font-semibold">
               Edit Queue →
@@ -603,4 +591,3 @@ export default function DJPlayerPage() {
     </div>
   );
 }
-

@@ -6,16 +6,25 @@ import { DeckState, TransitionState, DeckId } from '@/lib/audio/types';
 import { AudioEngine } from '@/lib/audio/AudioEngine';
 import { MixPlanner } from '@/lib/ai/MixPlanner';
 import { DEMO_SONGS } from '@/lib/music/DemoMusicProvider';
-import { SpotifyMetadataProvider, SpotifyUserSession } from '@/lib/music/SpotifyMetadataProvider';
+import { AuthService, UserAccount, UserRole } from '@/lib/auth/AuthService';
 
 interface DJContextType {
-  // Catalogue state
+  // Authentication & Role
+  currentUser: UserAccount | null;
+  login: (email: string, pass: string) => void;
+  register: (username: string, email: string, pass: string, role?: UserRole) => void;
+  logout: () => void;
+  switchRole: (role: UserRole) => void;
+  isAdmin: boolean;
+
+  // Catalogue Management (Manual Song CRUD)
   catalogue: Song[];
   addSongToCatalogue: (song: Song) => void;
-  bulkImportCatalogue: (songs: Song[]) => void;
   updateCatalogueSong: (songId: string, partial: Partial<Song>) => void;
+  deleteSongFromCatalogue: (songId: string) => void;
+  bulkImportCatalogue: (songs: Song[]) => void;
 
-  // Queue state
+  // User-Selected DJ Queue
   queue: Song[];
   addToQueue: (song: Song) => void;
   removeFromQueue: (songId: string) => void;
@@ -29,12 +38,6 @@ interface DJContextType {
   setConfig: React.Dispatch<React.SetStateAction<MixConfiguration>>;
   updateConfig: (partial: Partial<MixConfiguration>) => void;
 
-  // Spotify metadata connection
-  spotifySession: SpotifyUserSession;
-  connectSpotify: () => void;
-  disconnectSpotify: () => void;
-  importSpotifyPlaylistToQueue: (playlistId: string) => Promise<{ importedCount: number; matchedCount: number }>;
-
   // DJ Mix Session & Playback
   currentPlan: DJMixPlan | null;
   isPlaying: boolean;
@@ -44,7 +47,7 @@ interface DJContextType {
   crossfader: number;
   masterVolume: number;
 
-  // Actions
+  // Engine Actions
   startDJMix: () => Promise<void>;
   togglePlay: () => Promise<void>;
   skipNext: () => Promise<void>;
@@ -60,22 +63,25 @@ const DEFAULT_CONFIG: MixConfiguration = {
   energy: 'high-energy',
   mixingStyle: 'beat-match',
   transitionBars: 8,
-  optimizeOrder: false, // PRESERVE USER ORDER BY DEFAULT
+  optimizeOrder: false, // PRESERVE USER QUEUE ORDER STRICTLY BY DEFAULT
 };
 
 const DJContext = createContext<DJContextType | undefined>(undefined);
 
 export const DJProvider = ({ children }: { children: ReactNode }) => {
-  // Master catalogue
+  // Authentication State
+  const [currentUser, setCurrentUser] = useState<UserAccount | null>(null);
+
+  // Master Catalogue State (Persisted in localStorage with DEMO_SONGS as baseline)
   const [catalogue, setCatalogue] = useState<Song[]>(DEMO_SONGS);
 
-  // Initial 5 user-selected tracks pre-queued for seamless first-play demo
+  // User-Selected Queue State
   const [queue, setQueue] = useState<Song[]>([
-    DEMO_SONGS[0], // Neon Nights Anthem (126 BPM, 8A)
-    DEMO_SONGS[1], // Midnight Riviera (124 BPM, 9A)
-    DEMO_SONGS[3], // Cyberpunk Tokyo 3AM (128 BPM, 7A)
-    DEMO_SONGS[7], // Hyperdrive Festival (127 BPM, 11A)
-    DEMO_SONGS[5], // Ibiza Sunset Chords (122 BPM, 8B)
+    DEMO_SONGS[0],
+    DEMO_SONGS[1],
+    DEMO_SONGS[3],
+    DEMO_SONGS[7],
+    DEMO_SONGS[5],
   ]);
 
   const [config, setConfig] = useState<MixConfiguration>(DEFAULT_CONFIG);
@@ -85,8 +91,6 @@ export const DJProvider = ({ children }: { children: ReactNode }) => {
   const [deckB, setDeckB] = useState<DeckState | null>(null);
   const [crossfader, setCrossfader] = useState<number>(0.0);
   const [masterVolume, setMasterVol] = useState<number>(0.9);
-
-  const [spotifySession, setSpotifySession] = useState<SpotifyUserSession>({ isConnected: false });
 
   const [transitionState, setTransitionState] = useState<TransitionState>({
     status: 'IDLE',
@@ -99,47 +103,113 @@ export const DJProvider = ({ children }: { children: ReactNode }) => {
     phraseAligned: false,
   });
 
-  // Load Spotify session on mount
+  // Load auth and persisted catalogue on mount
   useEffect(() => {
-    setSpotifySession(SpotifyMetadataProvider.getSession());
+    let user = AuthService.getCurrentUser();
+    if (!user && typeof window !== 'undefined') {
+      try {
+        const res = AuthService.login('admin@partymode.fm', 'admin123');
+        user = res.user;
+      } catch {
+        // ignore
+      }
+    }
+    setCurrentUser(user);
+
+    if (typeof window !== 'undefined') {
+      const storedCatalogue = localStorage.getItem('partymode_catalogue');
+      if (storedCatalogue) {
+        try {
+          const parsed = JSON.parse(storedCatalogue);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            setCatalogue(parsed);
+          }
+        } catch {
+          // ignore
+        }
+      }
+    }
   }, []);
 
-  // Catalogue actions
+  // Save catalogue updates to localStorage
+  const saveCatalogue = (updated: Song[]) => {
+    setCatalogue(updated);
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('partymode_catalogue', JSON.stringify(updated));
+    }
+  };
+
+  // Auth Actions
+  const login = useCallback((email: string, pass: string) => {
+    const { user } = AuthService.login(email, pass);
+    setCurrentUser(user);
+  }, []);
+
+  const register = useCallback((username: string, email: string, pass: string, role: UserRole = 'user') => {
+    const { user } = AuthService.register(username, email, pass, role);
+    setCurrentUser(user);
+  }, []);
+
+  const logout = useCallback(() => {
+    AuthService.logout();
+    setCurrentUser(null);
+  }, []);
+
+  const switchRole = useCallback((role: UserRole) => {
+    const updated = AuthService.switchRole(role);
+    setCurrentUser(updated);
+  }, []);
+
+  const isAdmin = currentUser?.role === 'admin';
+
+  // Catalogue Actions
   const addSongToCatalogue = useCallback((song: Song) => {
     setCatalogue((prev) => {
-      if (prev.some((s) => s.id === song.id)) {
-        return prev.map((s) => (s.id === song.id ? song : s));
-      }
-      return [song, ...prev];
+      const updated = [song, ...prev.filter((s) => s.id !== song.id)];
+      saveCatalogue(updated);
+      return updated;
     });
+  }, []);
+
+  const updateCatalogueSong = useCallback((songId: string, partial: Partial<Song>) => {
+    setCatalogue((prev) => {
+      const updated = prev.map((s) => (s.id === songId ? { ...s, ...partial } : s));
+      saveCatalogue(updated);
+      return updated;
+    });
+
+    setQueue((prev) =>
+      prev.map((s) => (s.id === songId ? { ...s, ...partial } : s))
+    );
+  }, []);
+
+  const deleteSongFromCatalogue = useCallback((songId: string) => {
+    setCatalogue((prev) => {
+      const updated = prev.filter((s) => s.id !== songId);
+      saveCatalogue(updated);
+      return updated;
+    });
+
+    setQueue((prev) => prev.filter((s) => s.id !== songId));
   }, []);
 
   const bulkImportCatalogue = useCallback((songs: Song[]) => {
     setCatalogue((prev) => {
       const existingIds = new Set(prev.map((s) => s.id));
       const fresh = songs.filter((s) => !existingIds.has(s.id));
-      return [...fresh, ...prev];
+      const updated = [...fresh, ...prev];
+      saveCatalogue(updated);
+      return updated;
     });
   }, []);
 
-  const updateCatalogueSong = useCallback((songId: string, partial: Partial<Song>) => {
-    setCatalogue((prev) =>
-      prev.map((s) => (s.id === songId ? { ...s, ...partial } : s))
-    );
-    // Also sync queue if this song is queued
-    setQueue((prev) =>
-      prev.map((s) => (s.id === songId ? { ...s, ...partial } : s))
-    );
-  }, []);
-
-  // Calculate total queue duration
+  // Queue Calculations & Actions
   const totalQueueDuration = queue.reduce((acc, song) => {
     if (config.structure === 'hook-focused') return acc + 30;
     if (config.structure === 'longer-sections') return acc + 120;
     return acc + 75; // Hook -> Verse -> Hook
   }, 0);
 
-  // Queue actions
   const addToQueue = useCallback((song: Song) => {
     setQueue((prev) => {
       if (prev.some((s) => s.id === song.id)) return prev;
@@ -170,37 +240,6 @@ export const DJProvider = ({ children }: { children: ReactNode }) => {
     setConfig((prev) => ({ ...prev, ...partial }));
   }, []);
 
-  // Spotify integration
-  const connectSpotify = useCallback(() => {
-    const session = SpotifyMetadataProvider.connectAccount();
-    setSpotifySession(session);
-  }, []);
-
-  const disconnectSpotify = useCallback(() => {
-    const session = SpotifyMetadataProvider.disconnectAccount();
-    setSpotifySession(session);
-  }, []);
-
-  const importSpotifyPlaylistToQueue = useCallback(
-    async (playlistId: string) => {
-      const importedTracks = await SpotifyMetadataProvider.importPlaylistTracks(playlistId, catalogue);
-      let matchedCount = 0;
-
-      importedTracks.forEach((t) => {
-        if (t.matchedCatalogueSong) {
-          addToQueue(t.matchedCatalogueSong);
-          matchedCount++;
-        }
-      });
-
-      return {
-        importedCount: importedTracks.length,
-        matchedCount,
-      };
-    },
-    [catalogue, addToQueue]
-  );
-
   // Audio Engine Lifecycle & Listeners
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -221,7 +260,6 @@ export const DJProvider = ({ children }: { children: ReactNode }) => {
     const engine = AudioEngine.getInstance();
     await engine.init();
 
-    // Generate Mix Plan strictly from user-selected songs
     const plan = MixPlanner.generateMixPlan(queue, config);
     setCurrentPlan(plan);
     engine.loadPlan(plan);
@@ -280,10 +318,17 @@ export const DJProvider = ({ children }: { children: ReactNode }) => {
   return (
     <DJContext.Provider
       value={{
+        currentUser,
+        login,
+        register,
+        logout,
+        switchRole,
+        isAdmin,
         catalogue,
         addSongToCatalogue,
-        bulkImportCatalogue,
         updateCatalogueSong,
+        deleteSongFromCatalogue,
+        bulkImportCatalogue,
         queue,
         addToQueue,
         removeFromQueue,
@@ -294,10 +339,6 @@ export const DJProvider = ({ children }: { children: ReactNode }) => {
         config,
         setConfig,
         updateConfig,
-        spotifySession,
-        connectSpotify,
-        disconnectSpotify,
-        importSpotifyPlaylistToQueue,
         currentPlan,
         isPlaying,
         deckA,

@@ -20,7 +20,7 @@ export interface BeatGrid {
 }
 
 export interface LicensingMetadata {
-  provider: 'Demo & Royalty-Free Archive' | 'Hoopr B2B API' | 'Direct Label License' | 'Studio Stems' | 'Custom Catalogue Import';
+  provider: 'Demo & Royalty-Free Archive' | 'Hoopr B2B API' | 'Direct Label License' | 'Studio Stems' | 'Custom Catalogue Import' | 'Custom Managed Catalogue';
   licenseId: string;
   territory: string;
   permitsRemixing: boolean;
@@ -85,16 +85,6 @@ export interface CatalogueSpreadsheetRow {
   is_verified: string | boolean;
 }
 
-export interface MusicSourceProviderInfo {
-  id: 'custom_licensed' | 'spotify' | 'youtube_music';
-  name: string;
-  category: 'Full DJ Audio Mixing' | 'Metadata & Playlist Import Only' | 'Unsupported for AI DJ';
-  isAudioMixingSupported: boolean;
-  isMetadataSupported: boolean;
-  isPlaylistImportSupported: boolean;
-  legalStatus: string;
-  technicalRoadblocks: string[];
-}
 
 export type MixStructure = 'hook-verse-hook' | 'hook-focused' | 'longer-sections';
 export type MixEnergy = 'slow-build' | 'balanced' | 'high-energy' | 'maximum-party';

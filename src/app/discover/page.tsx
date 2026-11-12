@@ -13,13 +13,15 @@ import {
   Music2,
   Clock,
   FileSpreadsheet,
-  Globe2,
   Languages,
+  Play,
+  Pause,
+  Volume2,
 } from 'lucide-react';
 import { useDJ } from '@/context/DJContext';
 import { Song } from '@/lib/types/music';
-import { MusicSourcesModal } from '@/components/MusicSourcesModal';
 import { CatalogueImportModal } from '@/components/CatalogueImportModal';
+import { AudioEngine } from '@/lib/audio/AudioEngine';
 
 export default function DiscoverPage() {
   const { catalogue, queue, addToQueue, removeFromQueue, isInQueue } = useDJ();
@@ -30,7 +32,7 @@ export default function DiscoverPage() {
   const [selectedMood, setSelectedMood] = useState('All');
   const [bpmRange, setBpmRange] = useState<number>(140);
 
-  const [isSourcesModalOpen, setIsSourcesModalOpen] = useState(false);
+  const [previewingSongId, setPreviewingSongId] = useState<string | null>(null);
   const [isImportModalOpen, setIsImportModalOpen] = useState(false);
 
   // Extract unique filter options from active catalogue
@@ -48,6 +50,14 @@ export default function DiscoverPage() {
     return Array.from(set);
   }, [catalogue]);
 
+  const moods = useMemo(() => {
+    const set = new Set<string>(['All']);
+    catalogue.forEach((s) => {
+      if (s.mood) set.add(s.mood);
+    });
+    return Array.from(set);
+  }, [catalogue]);
+
   const filteredSongs = useMemo(() => {
     return catalogue.filter((song) => {
       const matchQuery =
@@ -59,11 +69,30 @@ export default function DiscoverPage() {
 
       const matchGenre = selectedGenre === 'All' || song.genre === selectedGenre;
       const matchLang = selectedLanguage === 'All' || song.language === selectedLanguage;
+      const matchMood = selectedMood === 'All' || song.mood === selectedMood;
       const matchBpm = song.bpm <= bpmRange;
 
-      return matchQuery && matchGenre && matchLang && matchBpm;
+      return matchQuery && matchGenre && matchLang && matchMood && matchBpm;
     });
-  }, [catalogue, searchQuery, selectedGenre, selectedLanguage, bpmRange]);
+  }, [catalogue, searchQuery, selectedGenre, selectedLanguage, selectedMood, bpmRange]);
+
+  const handleTogglePreview = async (song: Song) => {
+    const engine = AudioEngine.getInstance();
+    await engine.init();
+    const deck = engine.getActiveDeck();
+
+    if (previewingSongId === song.id) {
+      deck?.pause();
+      setPreviewingSongId(null);
+    } else {
+      if (deck) {
+        deck.loadTrack(song);
+        deck.seek(15); // cue directly to hook area
+        deck.play();
+        setPreviewingSongId(song.id);
+      }
+    }
+  };
 
   const formatDuration = (sec: number) => {
     const mins = Math.floor(sec / 60);
@@ -73,31 +102,23 @@ export default function DiscoverPage() {
 
   return (
     <div className="min-h-screen py-10 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-8">
-      {/* Header */}
+      {/* Step Indicator Header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#222222] pb-6">
         <div>
           <div className="inline-flex items-center gap-1.5 text-xs font-mono text-[#FF6B2C] mb-2 uppercase tracking-wider">
             <Music2 className="h-4 w-4" />
-            <span>Priority 3 • Custom Licensed Catalogue</span>
+            <span>Step 1 • Discover & Select Songs</span>
           </div>
           <h1 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight uppercase">
-            Music Catalogue Discovery
+            Music Library
           </h1>
           <p className="mt-1 text-sm text-neutral-400">
-            Browse and select verified tracks with pre-mapped hooks, BPM, and Camelot keys. You select every single track.
+            Browse our manually managed catalogue. Listen to audio previews and pick the exact tracks for your continuous DJ set.
           </p>
         </div>
 
         {/* Action Controls & Queue Shortcut */}
         <div className="flex flex-wrap items-center gap-3">
-          <button
-            onClick={() => setIsSourcesModalOpen(true)}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#171717] border border-[#2e2e2e] hover:border-[#1DB954] text-xs font-semibold text-neutral-200 hover:text-white transition-all"
-          >
-            <Globe2 className="h-4 w-4 text-[#1DB954]" />
-            <span>Sources (Spotify & YouTube)</span>
-          </button>
-
           <button
             onClick={() => setIsImportModalOpen(true)}
             className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#171717] border border-[#2e2e2e] hover:border-[#FF6B2C] text-xs font-semibold text-neutral-200 hover:text-white transition-all"
@@ -111,7 +132,7 @@ export default function DiscoverPage() {
             className="flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-[#FF6B2C] hover:bg-[#ff7d45] text-white text-xs font-bold transition-all shadow-[0_0_20px_-4px_rgba(255,107,44,0.4)]"
           >
             <Disc3 className="h-4 w-4" />
-            <span>View Queue ({queue.length})</span>
+            <span>View DJ Queue ({queue.length})</span>
             <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </div>
@@ -125,7 +146,7 @@ export default function DiscoverPage() {
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-neutral-500" />
             <input
               type="text"
-              placeholder="Search by title, artist, genre, language..."
+              placeholder="Search by title, artist, genre, album..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full rounded-xl bg-[#141414] border border-[#262626] pl-10 pr-4 py-3 text-sm text-white placeholder-neutral-500 focus:outline-none focus:border-[#FF6B2C] transition-colors"
@@ -143,6 +164,21 @@ export default function DiscoverPage() {
               {languages.map((l) => (
                 <option key={l} value={l} className="bg-[#141414] text-white">
                   Language: {l}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* Mood Filter */}
+          <div className="flex items-center gap-2 px-3 py-2.5 rounded-xl bg-[#141414] border border-[#262626]">
+            <select
+              value={selectedMood}
+              onChange={(e) => setSelectedMood(e.target.value)}
+              className="bg-transparent text-xs text-white focus:outline-none cursor-pointer"
+            >
+              {moods.map((m) => (
+                <option key={m} value={m} className="bg-[#141414] text-white">
+                  Mood: {m}
                 </option>
               ))}
             </select>
@@ -189,6 +225,7 @@ export default function DiscoverPage() {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {filteredSongs.map((song: Song) => {
           const inQueue = isInQueue(song.id);
+          const isPreviewing = previewingSongId === song.id;
           const hookSection = song.sections.find((s) => s.isVerifiedHook) || song.sections[1];
 
           return (
@@ -207,6 +244,23 @@ export default function DiscoverPage() {
                     className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-500"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-[#171717] via-transparent to-black/40" />
+
+                  {/* Play preview overlay button */}
+                  <button
+                    onClick={() => handleTogglePreview(song)}
+                    title={isPreviewing ? 'Pause preview' : 'Play audio preview'}
+                    className={`absolute inset-0 flex items-center justify-center transition-opacity ${
+                      isPreviewing ? 'opacity-100 bg-black/40' : 'opacity-0 group-hover:opacity-100 bg-black/30'
+                    }`}
+                  >
+                    <div className="h-14 w-14 rounded-full bg-[#FF6B2C] flex items-center justify-center text-white shadow-2xl hover:scale-105 transition-transform">
+                      {isPreviewing ? (
+                        <Pause className="h-6 w-6 fill-white" />
+                      ) : (
+                        <Play className="h-6 w-6 fill-white ml-0.5" />
+                      )}
+                    </div>
+                  </button>
 
                   {/* Top Badges */}
                   <div className="absolute top-3 left-3 flex items-center gap-2">
@@ -305,10 +359,6 @@ export default function DiscoverPage() {
       </div>
 
       {/* Global Modals */}
-      <MusicSourcesModal
-        isOpen={isSourcesModalOpen}
-        onClose={() => setIsSourcesModalOpen(false)}
-      />
       <CatalogueImportModal
         isOpen={isImportModalOpen}
         onClose={() => setIsImportModalOpen(false)}
