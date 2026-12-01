@@ -1,18 +1,23 @@
 export class CrossfadeEngine {
-  private position = 0; // 0.0 (100% Deck A) to 1.0 (100% Deck B)
-  private isAutomating = false;
-  private animFrameId: number | null = null;
+  private position: number; // 0.0 (100% Deck A) .. 0.5 (Center) .. 1.0 (100% Deck B)
 
-  constructor(initialPosition = 0) {
-    this.position = initialPosition;
+  constructor(initialPosition = 0.5) {
+    this.position = CrossfadeEngine.clamp(initialPosition);
+  }
+
+  static clamp(pos: number): number {
+    if (!Number.isFinite(pos)) return 0.5;
+    return Math.max(0, Math.min(1, pos));
   }
 
   /**
-   * Returns equal-power gains for Deck A and Deck B
-   * Energy preserved: cos^2(theta) + sin^2(theta) = 1.0
+   * Equal-power crossfade gains: cos^2(theta) + sin^2(theta) = 1.0.
+   * Exact endpoints: 0.0 -> (1, 0), 0.5 -> (~0.7071, ~0.7071), 1.0 -> (0, 1).
    */
   getGains(pos = this.position): { gainA: number; gainB: number } {
-    const clamped = Math.max(0, Math.min(pos, 1.0));
+    const clamped = CrossfadeEngine.clamp(pos);
+    if (clamped === 0) return { gainA: 1, gainB: 0 };
+    if (clamped === 1) return { gainA: 0, gainB: 1 };
     const angle = clamped * 0.5 * Math.PI;
     return {
       gainA: Math.cos(angle),
@@ -24,60 +29,8 @@ export class CrossfadeEngine {
     return this.position;
   }
 
-  setPosition(pos: number) {
-    this.position = Math.max(0, Math.min(pos, 1.0));
-  }
-
-  /**
-   * Automates crossfade smoothly over durationSeconds
-   */
-  automateTo(
-    targetPos: number,
-    durationMs: number,
-    onProgress: (currentPos: number, gainA: number, gainB: number) => void,
-    onComplete?: () => void
-  ) {
-    if (this.animFrameId !== null) {
-      cancelAnimationFrame(this.animFrameId);
-      this.animFrameId = null;
-    }
-
-    const startPos = this.position;
-    const diff = targetPos - startPos;
-    const startTime = performance.now();
-    this.isAutomating = true;
-
-    const step = (now: number) => {
-      const elapsed = now - startTime;
-      const progress = Math.min(elapsed / durationMs, 1.0);
-
-      // Smooth cubic ease in-out
-      const ease = progress < 0.5 ? 2 * progress * progress : -1 + (4 - 2 * progress) * progress;
-      const currentPos = startPos + diff * ease;
-      this.position = currentPos;
-
-      const { gainA, gainB } = this.getGains(currentPos);
-      onProgress(currentPos, gainA, gainB);
-
-      if (progress < 1.0) {
-        this.animFrameId = requestAnimationFrame(step);
-      } else {
-        this.position = targetPos;
-        this.isAutomating = false;
-        this.animFrameId = null;
-        if (onComplete) onComplete();
-      }
-    };
-
-    this.animFrameId = requestAnimationFrame(step);
-  }
-
-  cancelAutomation() {
-    if (this.animFrameId !== null) {
-      cancelAnimationFrame(this.animFrameId);
-      this.animFrameId = null;
-      this.isAutomating = false;
-    }
+  setPosition(pos: number): { gainA: number; gainB: number } {
+    this.position = CrossfadeEngine.clamp(pos);
+    return this.getGains(this.position);
   }
 }
-

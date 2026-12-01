@@ -4,4 +4,7 @@ dist
 .DS_Store
 *.log
 .env*.local
+services/audio-analysis/.venv/
+storage/
+
 

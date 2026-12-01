@@ -1,120 +1,318 @@
-@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap');
 @import "tailwindcss";
 
 @layer base {
   :root {
-    --bg-primary: #090909;
-    --bg-secondary: #111111;
-    --bg-card: #171717;
-    --bg-card-hover: #1c1c1c;
-    --accent-orange: #FF6B2C;
-    --accent-orange-glow: rgba(255, 107, 44, 0.2);
-    --text-primary: #FFFFFF;
-    --text-secondary: #999999;
-    --text-muted: #666666;
-    --border-hairline: #1c1c1c;
-    --border-subtle: #242424;
-    --border-active: #FF6B2C;
+    --bg-chassis: #08090c;
+    --bg-graphite: #111419;
+    --bg-gunmetal: #171b22;
+    --bg-screen: #06080b;
+    --accent-ice: #38bdf8;
+    --text-primary: #f1f5f9;
+    --text-silver: #cbd5e1;
+    --text-muted: #6e7785;
+    --border-hairline: rgba(255, 255, 255, 0.08);
   }
 
   body {
-    background-color: var(--bg-primary);
+    background-color: var(--bg-chassis);
     color: var(--text-primary);
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     overflow-x: hidden;
-    selection-background-color: #FF6B2C;
-    selection-color: #FFFFFF;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
   h1, h2, h3, .font-display {
     font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
-    letter-spacing: -0.03em;
+    letter-spacing: -0.02em;
   }
 
-  .font-mono, .code-mono {
+  .font-mono {
     font-family: 'JetBrains Mono', monospace;
     letter-spacing: -0.02em;
   }
 }
 
-/* Subtle Analog Hardware Dot Matrix Texture */
-.bg-studio-grid {
-  background-image: radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px);
-  background-size: 24px 24px;
+/* Brushed Graphite Hardware Chassis */
+.hardware-chassis {
+  background: linear-gradient(180deg, #161a21 0%, #101318 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.7),
+    0 20px 50px rgba(0, 0, 0, 0.7);
 }
 
-.bg-studio-dots {
-  background-image: radial-gradient(rgba(255, 107, 44, 0.08) 1px, transparent 1px);
-  background-size: 32px 32px;
+/* Dark Gunmetal Deck Surface */
+.gunmetal-deck {
+  background: linear-gradient(165deg, #1c2029 0%, #13161d 55%, #0d1015 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.75),
+    0 16px 36px rgba(0, 0, 0, 0.55);
 }
 
-/* Vinyl Platter Grooves */
-.vinyl-grooves {
-  background: repeating-radial-gradient(
-    circle at center,
-    #111111 0px,
-    #111111 2px,
-    #0c0c0c 3px,
-    #0c0c0c 5px
-  );
+/* Central DJM Mixer Faceplate */
+.mixer-faceplate {
+  background: linear-gradient(180deg, #14171e 0%, #0d1015 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    inset 0 0 24px rgba(0, 0, 0, 0.55);
 }
 
-/* Hairline Hardware Accent Line */
-.hairline-b {
-  border-bottom: 1px solid #1c1c1c;
+/* Recessed CDJ OLED Screen */
+.cdj-screen {
+  background: linear-gradient(180deg, #06080b 0%, #090c11 100%);
+  box-shadow:
+    inset 0 2px 10px rgba(0, 0, 0, 0.92),
+    0 1px 0 rgba(255, 255, 255, 0.05);
 }
 
-/* Rotary Knobs & Sliders Custom Styling */
-input[type='range'] {
-  accent-color: #FF6B2C;
+/* 3D Jog Wheel Layers */
+.jog-outer-housing {
+  background: radial-gradient(circle at 32% 28%, #2a303b 0%, #11141a 62%, #07090c 100%);
+  box-shadow:
+    0 18px 36px rgba(0, 0, 0, 0.8),
+    inset 0 2px 3px rgba(255, 255, 255, 0.14),
+    inset 0 -6px 14px rgba(0, 0, 0, 0.9);
 }
 
-/* LED Meters */
-.led-meter {
-  display: flex;
-  flex-direction: column-reverse;
-  gap: 2px;
+.jog-aluminium-bezel {
+  background:
+    conic-gradient(
+      from 30deg,
+      #4b5362 0deg,
+      #94a3b8 42deg,
+      #333a45 96deg,
+      #7c8798 155deg,
+      #272c35 215deg,
+      #8b96a7 275deg,
+      #39404d 325deg,
+      #4b5362 360deg
+    );
+  box-shadow:
+    inset 0 1px 2px rgba(255, 255, 255, 0.45),
+    inset 0 -2px 5px rgba(0, 0, 0, 0.8),
+    0 4px 12px rgba(0, 0, 0, 0.65);
 }
 
-.led-bar {
-  height: 3px;
-  width: 100%;
-  background-color: #1a1a1a;
-  border-radius: 1px;
+.jog-vinyl-platter {
+  background:
+    conic-gradient(
+      from 35deg,
+      rgba(255, 255, 255, 0.09) 0deg,
+      rgba(255, 255, 255, 0.01) 55deg,
+      rgba(0, 0, 0, 0.25) 135deg,
+      rgba(255, 255, 255, 0.06) 195deg,
+      rgba(0, 0, 0, 0.3) 280deg,
+      rgba(255, 255, 255, 0.09) 360deg
+    ),
+    repeating-radial-gradient(
+      circle at center,
+      #0c0e12 0px,
+      #0c0e12 2px,
+      #141820 3px,
+      #0c0e12 4.5px
+    );
+  box-shadow:
+    inset 0 2px 8px rgba(0, 0, 0, 0.95),
+    0 2px 6px rgba(0, 0, 0, 0.75);
 }
 
-.led-bar.active-green {
-  background-color: #10B981;
-  box-shadow: 0 0 4px rgba(16, 185, 129, 0.6);
+.jog-center-screen {
+  background: radial-gradient(circle at 38% 30%, #171c25 0%, #07090c 78%);
+  box-shadow:
+    0 0 0 3px #252b36,
+    0 0 0 4px rgba(255, 255, 255, 0.12),
+    inset 0 4px 12px rgba(0, 0, 0, 0.95);
 }
 
-.led-bar.active-amber {
-  background-color: #F59E0B;
-  box-shadow: 0 0 4px rgba(245, 158, 11, 0.6);
+/* Tactile Recessed Hardware Button */
+.hw-button {
+  background: linear-gradient(180deg, #222731 0%, #151820 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 2px 5px rgba(0, 0, 0, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.09);
 }
 
-.led-bar.active-red {
-  background-color: #EF4444;
-  box-shadow: 0 0 4px rgba(239, 68, 68, 0.8);
+.hw-button:hover:not(:disabled) {
+  background: linear-gradient(180deg, #2a303c 0%, #1a1e28 100%);
+  border-color: rgba(255, 255, 255, 0.18);
 }
 
-/* Custom Scrollbar for Studio Tables */
+.hw-button:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow:
+    inset 0 2px 5px rgba(0, 0, 0, 0.85),
+    0 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+/* Seek Progress Slider */
+.hw-seek-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 5px;
+  border-radius: 999px;
+  background: #0a0c10;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.hw-seek-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 13px;
+  height: 13px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #f8fafc 0%, #94a3b8 100%);
+  border: 1px solid #0f172a;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
+  cursor: pointer;
+}
+
+.hw-seek-slider::-moz-range-thumb {
+  width: 13px;
+  height: 13px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #f8fafc 0%, #94a3b8 100%);
+  border: 1px solid #0f172a;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
+  cursor: pointer;
+}
+
+/* Horizontal DJ Crossfader with Brushed Metallic Fader Cap */
+.hw-crossfader {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 10px;
+  border-radius: 4px;
+  background: #06080b;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.95);
+}
+
+.hw-crossfader::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 36px;
+  border-radius: 3px;
+  background:
+    linear-gradient(
+      90deg,
+      #3a414e 0%,
+      #cbd5e1 44%,
+      #0f172a 47%,
+      #0f172a 53%,
+      #cbd5e1 56%,
+      #3a414e 100%
+    );
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  box-shadow:
+    0 4px 10px rgba(0, 0, 0, 0.85),
+    inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  cursor: grab;
+}
+
+.hw-crossfader:active::-webkit-slider-thumb {
+  cursor: grabbing;
+}
+
+.hw-crossfader::-moz-range-thumb {
+  width: 22px;
+  height: 36px;
+  border-radius: 3px;
+  background:
+    linear-gradient(
+      90deg,
+      #3a414e 0%,
+      #cbd5e1 44%,
+      #0f172a 47%,
+      #0f172a 53%,
+      #cbd5e1 56%,
+      #3a414e 100%
+    );
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.85);
+  cursor: grab;
+}
+
+/* Vertical Channel & Master Volume Faders */
+.hw-vertical-fader {
+  -webkit-appearance: none;
+  appearance: none;
+  writing-mode: vertical-lr;
+  direction: rtl;
+  width: 10px;
+  height: 128px;
+  border-radius: 4px;
+  background: #06080b;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.95);
+  cursor: pointer;
+}
+
+.hw-vertical-fader::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 34px;
+  height: 18px;
+  border-radius: 3px;
+  background:
+    linear-gradient(
+      180deg,
+      #475569 0%,
+      #cbd5e1 44%,
+      #0f172a 47%,
+      #0f172a 53%,
+      #cbd5e1 56%,
+      #334155 100%
+    );
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  box-shadow:
+    0 3px 8px rgba(0, 0, 0, 0.85),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  cursor: grab;
+}
+
+.hw-vertical-fader:active::-webkit-slider-thumb {
+  cursor: grabbing;
+}
+
+.hw-vertical-fader::-moz-range-thumb {
+  width: 34px;
+  height: 18px;
+  border-radius: 3px;
+  background:
+    linear-gradient(
+      180deg,
+      #475569 0%,
+      #cbd5e1 44%,
+      #0f172a 47%,
+      #0f172a 53%,
+      #cbd5e1 56%,
+      #334155 100%
+    );
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.85);
+  cursor: grab;
+}
+
+/* Custom Scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #090909;
+  background: #08090c;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #242424;
+  background: #272c36;
   border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #FF6B2C;
+  background: #475569;
 }
